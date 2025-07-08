@@ -8,10 +8,11 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
   const container = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    // Ensure the script is not appended multiple times
-    if (!container.current || container.current.hasChildNodes()) {
+    // Ensure the script is not appended multiple times by clearing the container first
+    if (!container.current) {
       return;
     }
+    container.current.innerHTML = "";
 
     const script = document.createElement("script");
     script.src = "https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js";

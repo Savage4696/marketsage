@@ -37,25 +37,6 @@ export async function getNewsFeed(input: GetNewsFeedInput): Promise<GetNewsFeedO
     return getNewsFeedFlow(input);
 }
 
-// Define a prompt to get image hints for a batch of article titles.
-const ArticleImageHintSchema = z.object({
-    title: z.string(),
-    dataAiHint: z.string().describe('One or two keywords for a relevant image for the article title.'),
-});
-
-const generateImageHintsPrompt = ai.definePrompt({
-    name: 'generateImageHintsPrompt',
-    input: { schema: z.object({ titles: z.array(z.string()) }) },
-    output: { schema: z.object({ articles: z.array(ArticleImageHintSchema) }) },
-    prompt: `For each of the following article titles, provide a one or two-word hint that can be used to search for a relevant image on a stock photo website.
-
-    TITLES:
-    {{#each titles}}
-    - {{{this}}}
-    {{/each}}
-    `,
-});
-
 const getNewsFeedFlow = ai.defineFlow(
     {
         name: 'getNewsFeedFlow',
@@ -69,18 +50,13 @@ const getNewsFeedFlow = ai.defineFlow(
         if (!rawArticles || rawArticles.length === 0) {
             return { articles: [] };
         }
-
-        // 2. Use Gemini to generate image hints for all articles in a single call.
-        const titles = rawArticles.map(a => a.title);
-        const { output } = await generateImageHintsPrompt({ titles });
-        const hintsMap = new Map(output?.articles.map(a => [a.title, a.dataAiHint]));
         
-        // 3. Format the articles and combine with hints
+        // 2. Format the articles. The AI hint will be the first category as a fallback.
         const articles: GenkitNewsArticle[] = rawArticles.map(article => ({
             title: article.title,
             source: article.source.name || 'Unknown Source',
             time: formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true }),
-            dataAiHint: hintsMap.get(article.title) || marketCategories[0] || 'business', // fallback hint
+            dataAiHint: marketCategories[0] || 'business', // Use the first category as a hint
             description: article.description || 'No description available.',
             url: article.url,
         }));

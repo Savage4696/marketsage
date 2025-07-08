@@ -1,92 +1,77 @@
 'use client';
 
-import * as React from 'react';
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import React, { useEffect, useRef, memo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
 
-const chartData = [
-  { month: 'January', desktop: 186, mobile: 80 },
-  { month: 'February', desktop: 305, mobile: 200 },
-  { month: 'March', desktop: 237, mobile: 120 },
-  { month: 'April', desktop: 73, mobile: 190 },
-  { month: 'May', desktop: 209, mobile: 130 },
-  { month: 'June', desktop: 214, mobile: 140 },
-];
+// The core TradingView widget logic, memoized for performance
+const TradingViewWidget = memo(function TradingViewWidget() {
+  const container = useRef<HTMLDivElement>(null);
 
-const chartConfig = {
-  desktop: {
-    label: 'Market Index',
-    color: 'hsl(var(--chart-1))',
-  },
-  mobile: {
-    label: 'Your Portfolio',
-    color: 'hsl(var(--chart-2))',
-  },
-} satisfies ChartConfig;
+  useEffect(() => {
+    if (!container.current) {
+      return;
+    }
 
+    // Ensure the container is empty before appending the script to prevent duplicates
+    container.current.innerHTML = "";
+
+    const script = document.createElement("script");
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    script.type = "text/javascript";
+    script.async = true;
+    script.innerHTML = JSON.stringify({
+      "allow_symbol_change": true,
+      "calendar": false,
+      "details": false,
+      "hide_side_toolbar": true,
+      "hide_top_toolbar": false,
+      "hide_legend": false,
+      "hide_volume": false,
+      "hotlist": false,
+      "interval": "D",
+      "locale": "en",
+      "save_image": true,
+      "style": "1",
+      "symbol": "NASDAQ:AAPL",
+      "theme": "light", // Matching the app's default theme
+      "timezone": "Etc/UTC",
+      "backgroundColor": "transparent",
+      "gridColor": "hsl(var(--border))",
+      "watchlist": [],
+      "withdateranges": false,
+      "compareSymbols": [],
+      "studies": [],
+      "autosize": true
+    });
+
+    container.current.appendChild(script);
+
+  }, []); // Empty dependency array ensures this runs only once on mount
+
+  return (
+    <div className="tradingview-widget-container h-full w-full">
+      <div ref={container} className="tradingview-widget-container__widget h-full w-full"></div>
+      <div className="tradingview-widget-copyright text-xs p-1 text-center">
+        <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank" className="text-muted-foreground hover:text-primary">
+          <span>Track all markets on TradingView</span>
+        </a>
+      </div>
+    </div>
+  );
+});
+TradingViewWidget.displayName = 'TradingViewWidget';
+
+
+// The exported component that wraps the widget in a Card for consistent UI
 export function MarketSandboxChart() {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Market Sandbox</CardTitle>
-        <CardDescription>Visualizing market performance over time.</CardDescription>
+        <CardDescription>Live market chart from TradingView.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig} className="h-[250px] w-full">
-          <AreaChart
-            accessibilityLayer
-            data={chartData}
-            margin={{
-              left: 12,
-              right: 12,
-            }}
-          >
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="month"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tickFormatter={(value) => value.slice(0, 3)}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-            />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-            <defs>
-                <linearGradient id="fillDesktop" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--color-desktop)" stopOpacity={0.8}/>
-                    <stop offset="95%" stopColor="var(--color-desktop)" stopOpacity={0.1}/>
-                </linearGradient>
-                <linearGradient id="fillMobile" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--color-mobile)" stopOpacity={0.8}/>
-                    <stop offset="95%" stopColor="var(--color-mobile)" stopOpacity={0.1}/>
-                </linearGradient>
-            </defs>
-            <Area
-              dataKey="desktop"
-              type="natural"
-              fill="url(#fillDesktop)"
-              stroke="var(--color-desktop)"
-              stackId="a"
-            />
-            <Area
-              dataKey="mobile"
-              type="natural"
-              fill="url(#fillMobile)"
-              stroke="var(--color-mobile)"
-              stackId="a"
-            />
-          </AreaChart>
-        </ChartContainer>
+      <CardContent className="h-[400px] p-0">
+        <TradingViewWidget />
       </CardContent>
     </Card>
   );

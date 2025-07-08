@@ -6,7 +6,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { formatDistanceToNow } from 'date-fns';
 import { fetchNewsFromAPI } from '@/services/news-service';
 import type { GetNewsFeedInput, GetNewsFeedOutput, GenkitNewsArticle } from '@/lib/types';
@@ -24,6 +24,8 @@ const NewsArticleSchema = z.object({
     source: z.string().describe('The source of the news article (e.g., Reuters, Bloomberg).'),
     time: z.string().describe('A relative time string for when the article was published, like "2h ago" or "Recent".'),
     dataAiHint: z.string().describe('One or two keywords for a relevant image, e.g., "stock market" or "crypto currency".'),
+    description: z.string().describe('A snippet or description of the article.'),
+    url: z.string().url().describe('The URL to the full news article.'),
 });
 
 const GetNewsFeedOutputSchema = z.object({
@@ -79,6 +81,8 @@ const getNewsFeedFlow = ai.defineFlow(
             source: article.source.name || 'Unknown Source',
             time: formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true }),
             dataAiHint: hintsMap.get(article.title) || marketCategories[0] || 'business', // fallback hint
+            description: article.description || 'No description available.',
+            url: article.url,
         }));
         
         return { articles };

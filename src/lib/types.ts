@@ -5,6 +5,8 @@ export type NewsArticle = {
   time: string;
   imageUrl: string;
   dataAiHint?: string;
+  description: string;
+  url: string;
 };
 
 // Types for get-market-data.ts
@@ -27,6 +29,8 @@ export type GenkitNewsArticle = {
   source: string;
   time: string;
   dataAiHint: string;
+  description: string;
+  url: string;
 };
 export type GetNewsFeedInput = {
   marketCategories: string[];
@@ -53,4 +57,15 @@ export type RealtimeMarketAnalysisOutput = {
   trendPrediction: TrendPrediction;
   analysisSummary: string;
   riskAssessment: string;
+};
+
+// Types for analyze-news-impact.ts
+export type AnalyzeNewsImpactInput = {
+  title: string;
+  content: string;
+  marketCategories: string[];
+};
+export type AnalyzeNewsImpactOutput = {
+  impactAnalysis: string;
+  sentiment: 'positive' | 'negative' | 'neutral';
 };

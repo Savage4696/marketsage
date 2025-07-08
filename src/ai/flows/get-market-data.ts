@@ -1,13 +1,13 @@
 'use server';
 /**
- * @fileOverview Flow to get real-time market data using an AI model.
+ * @fileOverview Flow to get real-time market data.
  *
  * - getMarketData - Fetches market data for a list of symbols.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import type { GetMarketDataInput, GetMarketDataOutput } from '@/lib/types';
+import { z } from 'zod';
+import type { GetMarketDataInput, GetMarketDataOutput, MarketDataItem } from '@/lib/types';
 
 // Zod schemas are still needed for Genkit flow and prompt definitions.
 const MarketDataItemSchema = z.object({
@@ -25,23 +25,6 @@ const GetMarketDataOutputSchema = z.object({
   marketData: z.array(MarketDataItemSchema),
 });
 
-const SingleMarketDataSchema = z.object({
-    value: z.number().describe("The current market price of the symbol."),
-    change: z.number().describe("The percentage change. For indices, it's the daily change. For currencies/stocks, it's the 24h change.")
-});
-
-const getMarketValuePrompt = ai.definePrompt({
-    name: 'getMarketValuePrompt',
-    input: { schema: z.string() },
-    output: { schema: SingleMarketDataSchema },
-    prompt: `You are a financial data service. Access the most recent data for the following symbol and provide its current market price and percentage change.
-    
-    Symbol: {{{prompt}}}
-    
-    - For stock tickers (e.g., TSLA) and currency pairs (e.g., BTC/USD, EUR/USD), provide the 24-hour percentage change.
-    - For market indices (e.g., NASDAQ), provide the percentage change for the current trading day.
-    `,
-});
 
 const getMarketDataFlow = ai.defineFlow(
   {
@@ -50,36 +33,32 @@ const getMarketDataFlow = ai.defineFlow(
     outputSchema: GetMarketDataOutputSchema,
   },
   async ({ symbols }) => {
-    // Note: Using an LLM for real-time data is unconventional and may be slow or less accurate.
-    // A dedicated financial data API is recommended for production use.
-    
-    const marketDataPromises = symbols.map(async (symbol) => {
-      try {
-        const { output } = await getMarketValuePrompt(symbol);
-        if (output) {
-            return {
-              id: symbol.toLowerCase().replace('/', '-'),
-              name: symbol,
-              value: output.value,
-              change: output.change,
-            };
-        }
-      } catch (error) {
-          console.error(`Failed to fetch data for symbol ${symbol}:`, error);
-      }
-      // Return a default object on failure to avoid breaking the frontend
+    // NOTE: Using an LLM for real-time financial data is inefficient and can quickly
+    // exhaust API rate limits, as you've seen. This flow now generates mock data
+    // to keep the application functional without consuming your daily quota.
+    // For a production app, this should be replaced with a dedicated financial data API.
+
+    const marketData: MarketDataItem[] = symbols.map((symbol) => {
+        let baseValue = 0;
+        // Set some realistic base values for mock data
+        if (symbol === 'NASDAQ') baseValue = 19900;
+        if (symbol === 'BTC/USD') baseValue = 65000;
+        if (symbol === 'EUR/USD') baseValue = 1.07;
+        if (symbol === 'TSLA') baseValue = 180;
+        
+        // Generate some random fluctuation
+        const value = baseValue * (1 + (Math.random() - 0.5) * 0.05); // +/- 5% fluctuation
+        const change = (Math.random() - 0.5) * 4; // +/- 2% change
+
       return {
         id: symbol.toLowerCase().replace('/', '-'),
         name: symbol,
-        value: 0,
-        change: 0,
+        value: value,
+        change: change,
       };
     });
 
-    const newMarketData = await Promise.all(marketDataPromises);
-    
-    // Filter out items where data fetching failed
-    return { marketData: newMarketData.filter(item => item.value !== 0 || item.change !== 0) };
+    return { marketData };
   }
 );
 

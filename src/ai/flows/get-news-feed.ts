@@ -1,14 +1,18 @@
 'use server';
 /**
- * @fileOverview A flow to fetch recent news articles relevant to market categories.
+ * @fileOverview A flow to fetch recent news articles relevant to market categories using NewsAPI.
  *
- * - getNewsFeed - A function that fetches news articles using an AI model.
+ * - getNewsFeed - A function that fetches news articles.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import type { GetNewsFeedInput, GetNewsFeedOutput } from '@/lib/types';
+import { formatDistanceToNow } from 'date-fns';
+import { fetchNewsFromAPI } from '@/services/news-service';
+import type { GetNewsFeedInput, GetNewsFeedOutput, GenkitNewsArticle } from '@/lib/types';
 
+
+// Zod schemas for validation, consistent with lib/types.
 const GetNewsFeedInputSchema = z.object({
   marketCategories: z
     .array(z.string())
@@ -23,25 +27,31 @@ const NewsArticleSchema = z.object({
 });
 
 const GetNewsFeedOutputSchema = z.object({
-  articles: z.array(NewsArticleSchema).describe("An array of 5 news articles."),
+  articles: z.array(NewsArticleSchema).describe("An array of up to 5 news articles."),
 });
+
 
 export async function getNewsFeed(input: GetNewsFeedInput): Promise<GetNewsFeedOutput> {
     return getNewsFeedFlow(input);
 }
 
-const prompt = ai.definePrompt({
-    name: 'getNewsFeedPrompt',
-    input: { schema: GetNewsFeedInputSchema },
-    output: { schema: GetNewsFeedOutputSchema },
-    prompt: `You are a financial news aggregator. Your task is to find 5 recent and impactful news articles that could affect market performance. The articles should be relevant to the following market categories:
+// Define a prompt to get image hints for a batch of article titles.
+const ArticleImageHintSchema = z.object({
+    title: z.string(),
+    dataAiHint: z.string().describe('One or two keywords for a relevant image for the article title.'),
+});
 
-{{#each marketCategories}}
-- {{this}}
-{{/each}}
+const generateImageHintsPrompt = ai.definePrompt({
+    name: 'generateImageHintsPrompt',
+    input: { schema: z.object({ titles: z.array(z.string()) }) },
+    output: { schema: z.object({ articles: z.array(ArticleImageHintSchema) }) },
+    prompt: `For each of the following article titles, provide a one or two-word hint that can be used to search for a relevant image on a stock photo website.
 
-The news can be political, economic, or technological. For each article, provide a catchy title, the original source (like 'Reuters' or 'Bloomberg'), a relative timestamp (e.g., '3h ago'), and a one or two-word hint for generating a relevant image.
-`,
+    TITLES:
+    {{#each titles}}
+    - {{{this}}}
+    {{/each}}
+    `,
 });
 
 const getNewsFeedFlow = ai.defineFlow(
@@ -50,8 +60,27 @@ const getNewsFeedFlow = ai.defineFlow(
         inputSchema: GetNewsFeedInputSchema,
         outputSchema: GetNewsFeedOutputSchema,
     },
-    async (input) => {
-        const { output } = await prompt(input);
-        return output!;
+    async ({ marketCategories }) => {
+        // 1. Fetch news from NewsAPI service
+        const rawArticles = await fetchNewsFromAPI({ categories: marketCategories });
+
+        if (!rawArticles || rawArticles.length === 0) {
+            return { articles: [] };
+        }
+
+        // 2. Use Gemini to generate image hints for all articles in a single call.
+        const titles = rawArticles.map(a => a.title);
+        const { output } = await generateImageHintsPrompt({ titles });
+        const hintsMap = new Map(output?.articles.map(a => [a.title, a.dataAiHint]));
+        
+        // 3. Format the articles and combine with hints
+        const articles: GenkitNewsArticle[] = rawArticles.map(article => ({
+            title: article.title,
+            source: article.source.name || 'Unknown Source',
+            time: formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true }),
+            dataAiHint: hintsMap.get(article.title) || marketCategories[0] || 'business', // fallback hint
+        }));
+        
+        return { articles };
     }
 );

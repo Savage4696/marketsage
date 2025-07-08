@@ -35,7 +35,7 @@ const TradingViewWidget = memo(function TradingViewWidget() {
       "symbol": "NASDAQ:AAPL",
       "theme": "light",
       "timezone": "Etc/UTC",
-      "backgroundColor": "hsl(var(--background))",
+      "backgroundColor": "hsl(230, 60%, 95%)",
       "gridColor": "rgba(0, 0, 0, 0.06)",
       "watchlist": [],
       "withdateranges": false,

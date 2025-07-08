@@ -33,14 +33,39 @@ const TradingViewWidget = memo(function TradingViewWidget() {
       "save_image": true,
       "style": "1",
       "symbol": "NASDAQ:AAPL",
-      "theme": "light", // Matching the app's default theme
+      "theme": "dark",
       "timezone": "Etc/UTC",
-      "backgroundColor": "transparent",
-      "gridColor": "hsl(var(--border))",
-      "watchlist": [],
+      "backgroundColor": "#0F0F0F",
+      "gridColor": "rgba(242, 242, 242, 0.06)",
+      "watchlist": [
+        "BINANCE:BTCUSDT",
+        "BITSTAMP:BTCUSD",
+        "BINANCE:DOGEUSDT",
+        "BINANCE:ETHUSD",
+        "BINANCE:XRPUSDT",
+        "BINANCE:BONKUSDT",
+        "CMCMARKETS:EURUSD",
+        "FX:GBPUSD",
+        "FX:USDJPY",
+        "OANDA:GBPJPY",
+        "OANDA:AUDUSD",
+        "NASDAQ:TSLA",
+        "NASDAQ:NVDA",
+        "NASDAQ:AAPL",
+        "NASDAQ:AMZN",
+        "NASDAQ:AMD",
+        "NASDAQ:META",
+        "NASDAQ:COIN",
+        "OANDA:XAUUSD",
+        "NSE:NIFTY",
+        "NSE:BANKNIFTY"
+      ],
       "withdateranges": false,
       "compareSymbols": [],
-      "studies": [],
+      "studies": [
+        "STD;24h%Volume",
+        "STD;TEMA"
+      ],
       "autosize": true
     });
 

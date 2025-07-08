@@ -3,12 +3,11 @@
  * @fileOverview AI-powered real-time market analysis flow that provides trend predictions based on news analysis.
  *
  * - realtimeMarketAnalysis - Analyzes news sources to predict market trends.
- * - RealtimeMarketAnalysisInput - Input schema for market analysis.
- * - RealtimeMarketAnalysisOutput - Output schema with trend predictions.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { RealtimeMarketAnalysisInput, RealtimeMarketAnalysisOutput } from '@/lib/types';
 
 const RealtimeMarketAnalysisInputSchema = z.object({
   newsSummary: z
@@ -18,9 +17,6 @@ const RealtimeMarketAnalysisInputSchema = z.object({
     .string()
     .describe('The market categories to analyze (e.g., crypto, forex, stocks).'),
 });
-export type RealtimeMarketAnalysisInput = z.infer<
-  typeof RealtimeMarketAnalysisInputSchema
->;
 
 const TrendPredictionSchema = z.enum(['uptrend', 'downtrend', 'sideways']);
 
@@ -33,9 +29,6 @@ const RealtimeMarketAnalysisOutputSchema = z.object({
     .describe('A summary of the analysis leading to the trend prediction.'),
   riskAssessment: z.string().describe('An assessment of the risks involved.'),
 });
-export type RealtimeMarketAnalysisOutput = z.infer<
-  typeof RealtimeMarketAnalysisOutputSchema
->;
 
 export async function realtimeMarketAnalysis(
   input: RealtimeMarketAnalysisInput

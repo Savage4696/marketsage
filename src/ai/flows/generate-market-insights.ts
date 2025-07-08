@@ -4,24 +4,21 @@
  * @fileOverview Generates market insights based on user-selected market categories.
  *
  * - generateMarketInsights - A function that generates market insights.
- * - GenerateMarketInsightsInput - The input type for the generateMarketInsights function.
- * - GenerateMarketInsightsOutput - The return type for the generateMarketInsights function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { GenerateMarketInsightsInput, GenerateMarketInsightsOutput } from '@/lib/types';
 
 const GenerateMarketInsightsInputSchema = z.object({
   marketCategories: z
     .array(z.string())
     .describe('An array of market categories selected by the user (e.g., crypto, forex, stocks).'),
 });
-export type GenerateMarketInsightsInput = z.infer<typeof GenerateMarketInsightsInputSchema>;
 
 const GenerateMarketInsightsOutputSchema = z.object({
   marketInsights: z.string().describe('Predictive market trends and analysis for the selected categories.'),
 });
-export type GenerateMarketInsightsOutput = z.infer<typeof GenerateMarketInsightsOutputSchema>;
 
 export async function generateMarketInsights(input: GenerateMarketInsightsInput): Promise<GenerateMarketInsightsOutput> {
   return generateMarketInsightsFlow(input);

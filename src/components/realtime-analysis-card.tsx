@@ -11,7 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from "@/hooks/use-toast";
-import { realtimeMarketAnalysis, RealtimeMarketAnalysisOutput } from '@/ai/flows/realtime-market-analysis';
+import { realtimeMarketAnalysis } from '@/ai/flows/realtime-market-analysis';
+import type { RealtimeMarketAnalysisOutput } from '@/lib/types';
 import { Loader2, TrendingUp, TrendingDown, Minus, Shield, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
 

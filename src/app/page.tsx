@@ -10,7 +10,8 @@ import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
 import { RealtimeAnalysisCard } from '@/components/realtime-analysis-card';
-import { generateMarketInsights, GenerateMarketInsightsOutput } from '@/ai/flows/generate-market-insights';
+import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
+import type { GenerateMarketInsightsOutput } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardPage() {

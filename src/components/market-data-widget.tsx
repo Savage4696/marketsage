@@ -12,7 +12,7 @@ import {
   ArrowDownRight,
 } from 'lucide-react';
 import { getMarketData } from '@/ai/flows/get-market-data';
-import type { GetMarketDataOutput } from '@/ai/flows/get-market-data';
+import type { MarketDataItem } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 
 const marketSymbols = ['NASDAQ', 'BTC/USD', 'EUR/USD', 'TSLA'];
@@ -24,10 +24,8 @@ const symbolIcons: Record<string, React.ReactNode> = {
   'TSLA': <CandlestickChart className="h-6 w-6 text-chart-4" />,
 };
 
-type MarketItem = GetMarketDataOutput['marketData'][0];
-
 export function MarketDataWidget() {
-  const [marketData, setMarketData] = React.useState<MarketItem[] | null>(null);
+  const [marketData, setMarketData] = React.useState<MarketDataItem[] | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -46,7 +44,7 @@ export function MarketDataWidget() {
     };
     
     fetchMarketData();
-    const interval = setInterval(fetchMarketData, 5000); // Update every 5 seconds
+    const interval = setInterval(fetchMarketData, 15000); // Update every 15 seconds
 
     return () => clearInterval(interval);
   }, [isLoading]);
@@ -72,7 +70,7 @@ export function MarketDataWidget() {
     <Card className="col-span-1 md:col-span-1 lg:col-span-1">
       <CardHeader>
         <CardTitle>Market Snapshot</CardTitle>
-        <CardDescription>Simulated live data from the markets.</CardDescription>
+        <CardDescription>Live data from the markets, powered by AI.</CardDescription>
       </CardHeader>
       <CardContent className="pt-0">
         {isLoading ? (

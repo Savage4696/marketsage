@@ -3,19 +3,17 @@
  * @fileOverview A flow to fetch recent news articles relevant to market categories.
  *
  * - getNewsFeed - A function that fetches news articles using an AI model.
- * - GetNewsFeedInput - The input type for the getNewsFeed function.
- * - GetNewsFeedOutput - The return type for the getNewsFeed function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import type { GetNewsFeedInput, GetNewsFeedOutput } from '@/lib/types';
 
 const GetNewsFeedInputSchema = z.object({
   marketCategories: z
     .array(z.string())
     .describe('An array of market categories to find news for (e.g., crypto, forex, stocks).'),
 });
-export type GetNewsFeedInput = z.infer<typeof GetNewsFeedInputSchema>;
 
 const NewsArticleSchema = z.object({
     title: z.string().describe('The headline of the news article.'),
@@ -27,8 +25,6 @@ const NewsArticleSchema = z.object({
 const GetNewsFeedOutputSchema = z.object({
   articles: z.array(NewsArticleSchema).describe("An array of 5 news articles."),
 });
-export type GetNewsFeedOutput = z.infer<typeof GetNewsFeedOutputSchema>;
-
 
 export async function getNewsFeed(input: GetNewsFeedInput): Promise<GetNewsFeedOutput> {
     return getNewsFeedFlow(input);

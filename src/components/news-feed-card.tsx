@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Bookmark } from 'lucide-react';
 import type { NewsArticle } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { useToast } from "@/hooks/use-toast";
 
 const newsItems: NewsArticle[] = [
   { id: 1, title: 'Global Stocks Rally on Positive Inflation Data', source: 'Reuters', time: '2h ago', imageUrl: 'https://placehold.co/600x400', dataAiHint: 'stock market' },
@@ -20,17 +19,15 @@ const newsItems: NewsArticle[] = [
 
 export function NewsFeedCard() {
   const [saved, setSaved] = React.useState<number[]>([]);
-  const { toast } = useToast();
 
   const toggleSave = (id: number) => {
-    const isSaved = saved.includes(id);
-    if (isSaved) {
-      setSaved(saved.filter((savedId) => savedId !== id));
-      toast({ title: "Article unsaved!" });
-    } else {
-      setSaved([...saved, id]);
-      toast({ title: "Article saved for later!" });
-    }
+    setSaved((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((savedId) => savedId !== id);
+      } else {
+        return [...prev, id];
+      }
+    });
   };
 
   return (
@@ -66,7 +63,7 @@ export function NewsFeedCard() {
                 >
                   <Bookmark
                     className={cn(
-                      'h-5 w-5',
+                      'h-5 w-5 transition-colors',
                       saved.includes(item.id) ? 'fill-accent text-accent' : 'text-muted-foreground'
                     )}
                   />

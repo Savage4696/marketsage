@@ -35,19 +35,20 @@ export function MarketDataWidget() {
         setMarketData(result.marketData);
       } catch (error) {
         console.error('Failed to fetch market data:', error);
-      } finally {
-        // Only set loading to false on the initial fetch
-        if (isLoading) {
-          setIsLoading(false);
-        }
+        // Don't update UI on subsequent errors, keep showing stale data.
       }
     };
+
+    const initialFetch = async () => {
+      await fetchMarketData();
+      setIsLoading(false);
+    };
     
-    fetchMarketData();
-    const interval = setInterval(fetchMarketData, 15000); // Update every 15 seconds
+    initialFetch();
+    const interval = setInterval(fetchMarketData, 60000); // Update every 60 seconds
 
     return () => clearInterval(interval);
-  }, [isLoading]);
+  }, []); // Empty dependency array ensures this runs only once on mount.
 
   const renderLoadingSkeleton = () => (
     <div className='space-y-2'>

@@ -35,7 +35,7 @@ const TradingViewWidget = memo(function TradingViewWidget() {
       "symbol": "NASDAQ:AAPL",
       "theme": "light",
       "timezone": "Etc/UTC",
-      "backgroundColor": "hsl(230, 60%, 95%)",
+      "backgroundColor": "#E8EAF6",
       "gridColor": "rgba(0, 0, 0, 0.06)",
       "watchlist": [],
       "withdateranges": false,
@@ -47,16 +47,11 @@ const TradingViewWidget = memo(function TradingViewWidget() {
     container.current.appendChild(script);
 
   }, []); // Empty dependency array ensures this runs only once on mount
-
+  
+  // By providing a single, empty div with a ref, we allow the TradingView
+  // script to build its own required DOM structure without any conflicts.
   return (
-    <div className="tradingview-widget-container h-full w-full">
-      <div ref={container} className="tradingview-widget-container__widget h-full w-full"></div>
-      <div className="tradingview-widget-copyright text-xs p-1 text-center">
-        <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank" className="text-muted-foreground hover:text-primary">
-          <span>Track all markets on TradingView</span>
-        </a>
-      </div>
-    </div>
+      <div ref={container} className="tradingview-widget-container h-full w-full" />
   );
 });
 TradingViewWidget.displayName = 'TradingViewWidget';

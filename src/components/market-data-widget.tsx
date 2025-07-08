@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -10,6 +11,7 @@ import {
   Landmark,
   ArrowUpRight,
   ArrowDownRight,
+  RefreshCw,
 } from 'lucide-react';
 import { getMarketData } from '@/ai/flows/get-market-data';
 import type { MarketDataItem } from '@/lib/types';
@@ -28,27 +30,21 @@ export function MarketDataWidget() {
   const [marketData, setMarketData] = React.useState<MarketDataItem[] | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
 
-  React.useEffect(() => {
-    const fetchMarketData = async () => {
-      try {
-        const result = await getMarketData({ symbols: marketSymbols });
-        setMarketData(result.marketData);
-      } catch (error) {
-        console.error('Failed to fetch market data:', error);
-        // Don't update UI on subsequent errors, keep showing stale data.
-      }
-    };
-
-    const initialFetch = async () => {
-      await fetchMarketData();
+  const fetchMarketData = React.useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const result = await getMarketData({ symbols: marketSymbols });
+      setMarketData(result.marketData);
+    } catch (error) {
+      console.error('Failed to fetch market data:', error);
+    } finally {
       setIsLoading(false);
-    };
-    
-    initialFetch();
-    const interval = setInterval(fetchMarketData, 60000); // Update every 60 seconds
+    }
+  }, []);
 
-    return () => clearInterval(interval);
-  }, []); // Empty dependency array ensures this runs only once on mount.
+  React.useEffect(() => {
+    fetchMarketData();
+  }, [fetchMarketData]);
 
   const renderLoadingSkeleton = () => (
     <div className='space-y-2'>
@@ -69,12 +65,18 @@ export function MarketDataWidget() {
 
   return (
     <Card className="col-span-1 md:col-span-1 lg:col-span-1">
-      <CardHeader>
-        <CardTitle>Market Snapshot</CardTitle>
-        <CardDescription>Live data from the markets, powered by AI.</CardDescription>
+      <CardHeader className="flex flex-row items-start justify-between pb-2">
+        <div>
+          <CardTitle>Market Snapshot</CardTitle>
+          <CardDescription>Live data from the markets, powered by AI.</CardDescription>
+        </div>
+        <Button variant="ghost" size="icon" onClick={fetchMarketData} disabled={isLoading}>
+          <RefreshCw className={isLoading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+          <span className="sr-only">Refresh</span>
+        </Button>
       </CardHeader>
-      <CardContent className="pt-0">
-        {isLoading ? (
+      <CardContent>
+        {isLoading && !marketData ? (
           renderLoadingSkeleton()
         ) : (
           <Table>

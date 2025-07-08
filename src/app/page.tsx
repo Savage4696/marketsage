@@ -1,3 +1,79 @@
-export default function Home() {
-  return <></>;
+'use client';
+
+import * as React from 'react';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
+import AppSidebar from '@/components/app-sidebar';
+import { DashboardHeader } from '@/components/dashboard-header';
+import { MarketInsightsCard } from '@/components/market-insights-card';
+import { MarketSandboxChart } from '@/components/market-sandbox-chart';
+import { NewsFeedCard } from '@/components/news-feed-card';
+import { PortfolioCard } from '@/components/portfolio-card';
+import { MarketDataWidget } from '@/components/market-data-widget';
+import { RealtimeAnalysisCard } from '@/components/realtime-analysis-card';
+import { generateMarketInsights, GenerateMarketInsightsOutput } from '@/ai/flows/generate-market-insights';
+import { useToast } from "@/hooks/use-toast";
+
+export default function DashboardPage() {
+  const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
+  const [insights, setInsights] = React.useState<GenerateMarketInsightsOutput | null>(null);
+  const [isGenerating, setIsGenerating] = React.useState(false);
+  const { toast } = useToast();
+
+  const handleGenerateInsights = React.useCallback(async () => {
+    if (selectedMarkets.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "No Markets Selected",
+        description: "Please select at least one market to generate insights.",
+      });
+      return;
+    }
+    setIsGenerating(true);
+    setInsights(null);
+    try {
+      const result = await generateMarketInsights({ marketCategories: selectedMarkets });
+      setInsights(result);
+    } catch (error) {
+      console.error("Error generating market insights:", error);
+      toast({
+        variant: "destructive",
+        title: "Error Generating Insights",
+        description: "An unexpected error occurred. Please try again later.",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [selectedMarkets, toast]);
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full bg-background">
+        <AppSidebar
+          selectedMarkets={selectedMarkets}
+          onSelectionChange={setSelectedMarkets}
+          onGenerate={handleGenerateInsights}
+          isGenerating={isGenerating}
+        />
+        <SidebarInset className="flex-1">
+          <DashboardHeader />
+          <main className="p-4 sm:p-6 lg:p-8 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <MarketInsightsCard insights={insights?.marketInsights} isLoading={isGenerating} />
+                <MarketSandboxChart />
+              </div>
+              <div className="lg:col-span-1">
+                <NewsFeedCard />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <PortfolioCard />
+              <MarketDataWidget />
+              <RealtimeAnalysisCard />
+            </div>
+          </main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
 }

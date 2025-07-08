@@ -2,118 +2,126 @@
 
 import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import {
-  Bitcoin,
-  CandlestickChart,
-  Landmark,
-  ArrowUpRight,
-  ArrowDownRight,
-  RefreshCw,
-} from 'lucide-react';
-import { getMarketData } from '@/ai/flows/get-market-data';
-import type { MarketDataItem } from '@/lib/types';
-import { Skeleton } from './ui/skeleton';
 
-const marketSymbols = ['NASDAQ', 'BTC/USD', 'EUR/USD', 'TSLA'];
-
-const symbolIcons: Record<string, React.ReactNode> = {
-  'NASDAQ': <CandlestickChart className="h-6 w-6 text-chart-1" />,
-  'BTC/USD': <Bitcoin className="h-6 w-6 text-chart-2" />,
-  'EUR/USD': <Landmark className="h-6 w-6 text-chart-3" />,
-  'TSLA': <CandlestickChart className="h-6 w-6 text-chart-4" />,
-};
-
-export function MarketDataWidget() {
-  const [marketData, setMarketData] = React.useState<MarketDataItem[] | null>(null);
-  const [isLoading, setIsLoading] = React.useState(true);
-
-  const fetchMarketData = React.useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const result = await getMarketData({ symbols: marketSymbols });
-      setMarketData(result.marketData);
-    } catch (error) {
-      console.error('Failed to fetch market data:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+// Memoized TradingView widget to prevent re-renders and script duplication
+const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOverviewWidget() {
+  const container = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    fetchMarketData();
-  }, [fetchMarketData]);
+    // Ensure the script is not appended multiple times
+    if (!container.current || container.current.hasChildNodes()) {
+      return;
+    }
 
-  const renderLoadingSkeleton = () => (
-    <div className='space-y-2'>
-      {marketSymbols.map(symbol => (
-        <div key={symbol} className="flex items-center justify-between p-2">
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-6 w-6 rounded-full" />
-              <div className='space-y-1'>
-                <Skeleton className="h-4 w-16" />
-                <Skeleton className="h-3 w-24" />
-              </div>
-            </div>
-            <Skeleton className="h-6 w-16 rounded-full" />
-        </div>
-      ))}
-    </div>
-  );
+    const script = document.createElement("script");
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js";
+    script.type = "text/javascript";
+    script.async = true;
+    script.innerHTML = JSON.stringify({
+      "colorTheme": "light",
+      "dateRange": "12M",
+      "locale": "en",
+      "largeChartUrl": "",
+      "isTransparent": true,
+      "showFloatingTooltip": false,
+      "plotLineColorGrowing": "hsl(var(--primary))",
+      "plotLineColorFalling": "hsl(var(--primary))",
+      "gridLineColor": "rgba(240, 243, 250, 0)",
+      "scaleFontColor": "hsl(var(--muted-foreground))",
+      "belowLineFillColorGrowing": "hsla(var(--primary), 0.12)",
+      "belowLineFillColorFalling": "hsla(var(--primary), 0.12)",
+      "belowLineFillColorGrowingBottom": "hsla(var(--primary), 0)",
+      "belowLineFillColorFallingBottom": "hsla(var(--primary), 0)",
+      "symbolActiveColor": "hsla(var(--primary), 0.12)",
+      "tabs": [
+        {
+          "title": "Indices",
+          "symbols": [
+            { "s": "FOREXCOM:SPXUSD", "d": "S&P 500 Index" },
+            { "s": "FOREXCOM:NSXUSD", "d": "US 100 Cash CFD" },
+            { "s": "FOREXCOM:DJI", "d": "Dow Jones Industrial Average Index" },
+            { "s": "INDEX:NKY", "d": "Japan 225" },
+            { "s": "INDEX:DEU40", "d": "DAX Index" },
+            { "s": "FOREXCOM:UKXGBP", "d": "FTSE 100 Index" }
+          ],
+          "originalTitle": "Indices"
+        },
+        {
+          "title": "Futures",
+          "symbols": [
+            { "s": "BMFBOVESPA:ISP1!", "d": "S&P 500" },
+            { "s": "BMFBOVESPA:EUR1!", "d": "Euro" },
+            { "s": "CMCMARKETS:GOLD", "d": "Gold" },
+            { "s": "PYTH:WTI3!", "d": "WTI Crude Oil" },
+            { "s": "BMFBOVESPA:CCM1!", "d": "Corn" }
+          ],
+          "originalTitle": "Futures"
+        },
+        {
+          "title": "Bonds",
+          "symbols": [
+            { "s": "EUREX:FGBL1!", "d": "Euro Bund" },
+            { "s": "EUREX:FBTP1!", "d": "Euro BTP" },
+            { "s": "EUREX:FGBM1!", "d": "Euro BOBL" }
+          ],
+          "originalTitle": "Bonds"
+        },
+        {
+          "title": "Forex",
+          "symbols": [
+            { "s": "FX:EURUSD", "d": "EUR to USD" },
+            { "s": "FX:GBPUSD", "d": "GBP to USD" },
+            { "s": "FX:USDJPY", "d": "USD to JPY" },
+            { "s": "FX:USDCHF", "d": "USD to CHF" },
+            { "s": "FX:AUDUSD", "d": "AUD to USD" },
+            { "s": "FX:USDCAD", "d": "USD to CAD" }
+          ],
+          "originalTitle": "Forex"
+        },
+        {
+          "title": "Crypto",
+          "symbols": [
+            { "s": "BINANCE:BTCUSDT" },
+            { "s": "BITSTAMP:BTCUSD" },
+            { "s": "BINANCE:ETHUSDT" },
+            { "s": "BINANCE:SOLUSDT" },
+            { "s": "BINANCE:XRPUSDT" },
+            { "s": "BINANCE:DOGEUSDT" }
+          ]
+        }
+      ],
+      "width": "100%",
+      "height": "100%",
+      "showSymbolLogo": true,
+      "showChart": true
+    });
+
+    container.current.appendChild(script);
+
+  }, []); // Empty dependency array ensures this runs only once on mount
 
   return (
+    <div className="tradingview-widget-container h-full w-full">
+      <div ref={container} className="tradingview-widget-container__widget h-full w-full"></div>
+      <div className="tradingview-widget-copyright text-xs text-center p-1">
+        <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank" className="text-muted-foreground hover:text-primary">
+          <span>Track all markets on TradingView</span>
+        </a>
+      </div>
+    </div>
+  );
+});
+TradingViewMarketOverviewWidget.displayName = 'TradingViewMarketOverviewWidget';
+
+export function MarketDataWidget() {
+  return (
     <Card className="col-span-1 md:col-span-1 lg:col-span-1">
-      <CardHeader className="flex flex-row items-start justify-between pb-2">
-        <div>
-          <CardTitle>Market Snapshot</CardTitle>
-          <CardDescription>Live data from the markets, powered by AI.</CardDescription>
-        </div>
-        <Button variant="ghost" size="icon" onClick={fetchMarketData} disabled={isLoading}>
-          <RefreshCw className={isLoading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-          <span className="sr-only">Refresh</span>
-        </Button>
+      <CardHeader>
+        <CardTitle>Market Overview</CardTitle>
+        <CardDescription>A broad look at the latest market activity.</CardDescription>
       </CardHeader>
-      <CardContent>
-        {isLoading && !marketData ? (
-          renderLoadingSkeleton()
-        ) : (
-          <Table>
-            <TableBody>
-              {marketData?.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="p-2">
-                    <div className="flex items-center gap-3">
-                      {symbolIcons[item.name] || <CandlestickChart className="h-6 w-6" />}
-                      <div>
-                        <p className="font-medium">{item.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {item.value.toLocaleString(undefined, {
-                            maximumFractionDigits: 2,
-                            minimumFractionDigits: 2,
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right p-2">
-                    <Badge
-                      variant={item.change >= 0 ? 'default' : 'destructive'}
-                    >
-                      {item.change >= 0 ? (
-                        <ArrowUpRight className="h-3 w-3 mr-1" />
-                      ) : (
-                        <ArrowDownRight className="h-3 w-3 mr-1" />
-                      )}
-                      {item.change.toFixed(2)}%
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
+      <CardContent className="h-[550px] p-0">
+        <TradingViewMarketOverviewWidget />
       </CardContent>
     </Card>
   );

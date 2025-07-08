@@ -47,18 +47,6 @@ export type GenerateMarketInsightsOutput = {
   marketInsights: string;
 };
 
-// Types for realtime-market-analysis.ts
-export type TrendPrediction = 'uptrend' | 'downtrend' | 'sideways';
-export type RealtimeMarketAnalysisInput = {
-  newsSummary: string;
-  marketCategories: string;
-};
-export type RealtimeMarketAnalysisOutput = {
-  trendPrediction: TrendPrediction;
-  analysisSummary: string;
-  riskAssessment: string;
-};
-
 // Types for analyze-news-impact.ts
 export type AnalyzeNewsImpactInput = {
   title: string;

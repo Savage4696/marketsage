@@ -9,7 +9,6 @@ import { MarketSandboxChart } from '@/components/market-sandbox-chart';
 import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
-import { RealtimeAnalysisCard } from '@/components/realtime-analysis-card';
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
 import type { GenerateMarketInsightsOutput } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
@@ -67,10 +66,9 @@ export default function DashboardPage() {
                 <NewsFeedCard selectedMarkets={selectedMarkets} />
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <PortfolioCard />
               <MarketDataWidget />
-              <RealtimeAnalysisCard />
             </div>
           </main>
         </SidebarInset>

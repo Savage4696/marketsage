@@ -35,9 +35,9 @@ const prompt = ai.definePrompt({
 
   Analyze the following market categories and provide insightful and actionable predictions:
 
-  {% each marketCategories as category %}
-  - {{category}}
-  {% endeach %}
+  {{#each marketCategories}}
+  - {{this}}
+  {{/each}}
   `,
 });
 

@@ -8,12 +8,11 @@ const TradingViewWidget = memo(function TradingViewWidget() {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!container.current) {
+    // Exit if the container ref isn't set or if the script is already there.
+    // This prevents duplicate scripts from being added on re-renders.
+    if (!container.current || container.current.querySelector('script')) {
       return;
     }
-
-    // Ensure the container is empty before appending the script to prevent duplicates
-    container.current.innerHTML = "";
 
     const script = document.createElement("script");
     script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
@@ -43,15 +42,22 @@ const TradingViewWidget = memo(function TradingViewWidget() {
       "studies": [],
       "autosize": true
     });
-
+    
+    // Append the script to the container, which mimics the static HTML structure.
     container.current.appendChild(script);
 
-  }, []); // Empty dependency array ensures this runs only once on mount
+  }, []);
   
-  // By providing a single, empty div with a ref, we allow the TradingView
-  // script to build its own required DOM structure without any conflicts.
+  // This structure precisely matches what the TradingView script expects.
   return (
-      <div ref={container} className="tradingview-widget-container h-full w-full" />
+    <div className="tradingview-widget-container h-full w-full" ref={container}>
+      <div className="tradingview-widget-container__widget h-full w-full"></div>
+      <div className="tradingview-widget-copyright text-xs text-muted-foreground text-center p-1">
+        <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank" className="hover:text-primary">
+          <span>Track all markets on TradingView</span>
+        </a>
+      </div>
+    </div>
   );
 });
 TradingViewWidget.displayName = 'TradingViewWidget';

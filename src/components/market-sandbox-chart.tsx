@@ -128,7 +128,7 @@ export function MarketSandboxChart({ symbol, onSymbolChange, onAnalyze, isAnalyz
         <CardContent className="h-[400px] p-0">
           <TradingViewWidget symbol={symbol} onSymbolChange={onSymbolChange} />
         </CardContent>
-        <CardFooter>
+        <CardFooter className="pt-6">
             <Button onClick={handleAnalyzeClick} disabled={isAnalyzing} className="w-full">
                 {isAnalyzing ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

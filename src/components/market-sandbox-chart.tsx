@@ -3,96 +3,95 @@
 import React, { useEffect, useRef, memo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2, WandSparkles } from 'lucide-react';
 
-// Add TradingView to the window object for TypeScript
-declare global {
-  interface Window {
-    TradingView: any;
-  }
-}
-
-type TradingViewWidgetProps = {
-  symbol: string;
-  onSymbolChange: (symbol: string) => void;
-};
-
 // The core TradingView widget logic, memoized for performance
-const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChange }: TradingViewWidgetProps) {
-  const containerId = 'advanced-chart-widget-container';
+const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChange }: { symbol: string; onSymbolChange: (symbol: string) => void }) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<any>(null);
-
+  const isScriptAppended = useRef(false);
+  
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-    script.type = "text/javascript";
-    script.async = true;
-
-    script.onload = () => {
-      if (typeof window.TradingView !== 'undefined' && !widgetRef.current) {
-        const widget = new window.TradingView.widget({
-          "allow_symbol_change": true,
-          "calendar": false,
-          "details": false,
-          "hide_side_toolbar": true,
-          "hide_top_toolbar": false,
-          "hide_legend": false,
-          "hide_volume": false,
-          "hotlist": false,
-          "interval": "D",
-          "locale": "en",
-          "save_image": true,
-          "style": "1",
-          "symbol": symbol,
-          "theme": "dark",
-          "timezone": "Etc/UTC",
-          "backgroundColor": "#0F0F0F",
-          "gridColor": "rgba(242, 242, 242, 0.06)",
-          "watchlist": [],
-          "withdateranges": false,
-          "compareSymbols": [],
-          "studies": [],
-          "autosize": true,
-          "container_id": containerId
-        });
-        widgetRef.current = widget;
-
-        widget.onChartReady(() => {
-          widget.subscribe('symbol_change', (newSymbol: any) => {
-              if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
-                  onSymbolChange(newSymbol.ticker);
-              }
-          });
-        });
+    const initializeWidget = () => {
+      if (!containerRef.current || typeof (window as any).TradingView === 'undefined' || widgetRef.current) {
+        return;
       }
+      
+      const widget = new (window as any).TradingView.widget({
+        "allow_symbol_change": true,
+        "calendar": false,
+        "details": false,
+        "hide_side_toolbar": true,
+        "hide_top_toolbar": false,
+        "hide_legend": false,
+        "hide_volume": false,
+        "hotlist": false,
+        "interval": "D",
+        "locale": "en",
+        "save_image": true,
+        "style": "1",
+        "symbol": symbol,
+        "theme": "dark",
+        "timezone": "Etc/UTC",
+        "backgroundColor": "#0F0F0F",
+        "gridColor": "rgba(242, 242, 242, 0.06)",
+        "watchlist": [],
+        "withdateranges": false,
+        "compareSymbols": [],
+        "studies": [],
+        "autosize": true,
+        "container_id": containerRef.current.id,
+      });
+
+      widgetRef.current = widget;
+      
+      widget.onChartReady(() => {
+        widget.subscribe('symbol_change', (newSymbol: { ticker: string }) => {
+            if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
+                onSymbolChange(newSymbol.ticker);
+            }
+        });
+      });
     };
     
-    document.head.appendChild(script);
+    if (!isScriptAppended.current) {
+      const script = document.createElement('script');
+      script.id = 'tradingview-widget-script';
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+      script.async = true;
+      script.onload = initializeWidget;
+      document.head.appendChild(script);
+      isScriptAppended.current = true;
+    } else {
+      initializeWidget();
+    }
 
     return () => {
-      // Cleanup on unmount
       if (widgetRef.current) {
+        try {
           widgetRef.current.remove();
           widgetRef.current = null;
+        } catch (error) {
+          console.error("Error removing TradingView widget:", error);
+        }
       }
-      const scriptElement = document.querySelector(`script[src="${script.src}"]`);
-      if (scriptElement) {
-          scriptElement.remove();
-      }
-    }
-  }, []); // Run only once on mount
+    };
+  }, []); // Intentionally empty to run only once for script injection
 
   useEffect(() => {
-    if (widgetRef.current && widgetRef.current.symbol() !== symbol) {
-      widgetRef.current.setSymbol(symbol, 'D', () => {});
+    if (widgetRef.current && widgetRef.current.chart && typeof widgetRef.current.chart === 'function') {
+      const currentSymbol = widgetRef.current.symbol();
+      if (currentSymbol !== symbol) {
+         widgetRef.current.setSymbol(symbol, 'D', () => {});
+      }
     }
   }, [symbol]);
-  
+
   return (
     <div className="tradingview-widget-container h-full w-full">
-      <div id={containerId} className="tradingview-widget-container__widget h-full w-full"></div>
+      <div id={`tradingview-widget-${React.useId()}`} ref={containerRef} className="tradingview-widget-container__widget h-full w-full"></div>
       <div className="tradingview-widget-copyright text-xs text-muted-foreground text-center p-1">
         <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank" className="hover:text-primary">
           <span>Track all markets on TradingView</span>

@@ -1,103 +1,101 @@
 'use client';
 
-import React, { useEffect, useRef, memo, useState } from 'react';
+import React, { useEffect, useRef, useState, memo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2, WandSparkles } from 'lucide-react';
 
-// The core TradingView widget logic, memoized for performance
+// Memoized TradingView widget to prevent unnecessary re-renders
 const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChange }: { symbol: string; onSymbolChange: (symbol: string) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<any>(null);
+  // Using a ref to track script loading status to avoid multiple script injections
   const isScriptAppended = useRef(false);
-  
+
   useEffect(() => {
+    // This function initializes the widget. It's called after the script is loaded.
     const initializeWidget = () => {
-      if (!containerRef.current || typeof (window as any).TradingView === 'undefined' || widgetRef.current) {
+      // Ensure the container is mounted and the TradingView library is available
+      if (!containerRef.current || typeof (window as any).TradingView === 'undefined') {
         return;
       }
-      
+
+      // If a widget already exists, remove it before creating a new one. This handles hot-reloads.
+      if (widgetRef.current) {
+        widgetRef.current.remove();
+        widgetRef.current = null;
+      }
+
       const widget = new (window as any).TradingView.widget({
-        "allow_symbol_change": true,
-        "calendar": false,
-        "details": false,
-        "hide_side_toolbar": true,
-        "hide_top_toolbar": false,
-        "hide_legend": false,
-        "hide_volume": false,
-        "hotlist": false,
-        "interval": "D",
-        "locale": "en",
-        "save_image": true,
-        "style": "1",
-        "symbol": symbol,
-        "theme": "dark",
-        "timezone": "Etc/UTC",
-        "backgroundColor": "#0F0F0F",
-        "gridColor": "rgba(242, 242, 242, 0.06)",
-        "watchlist": [],
-        "withdateranges": false,
-        "compareSymbols": [],
-        "studies": [],
-        "autosize": true,
-        "container_id": containerRef.current.id,
+        autosize: true,
+        symbol: symbol,
+        interval: "D",
+        timezone: "Etc/UTC",
+        theme: "dark",
+        style: "1",
+        locale: "en",
+        enable_publishing: false,
+        allow_symbol_change: true, // This is key for the analysis feature
+        container_id: containerRef.current.id,
+        hide_side_toolbar: true,
+        details: false,
+        hotlist: false,
+        calendar: false,
       });
 
       widgetRef.current = widget;
-      
+
+      // The onChartReady callback ensures we don't try to interact with the widget before it's fully loaded.
       widget.onChartReady(() => {
         widget.subscribe('symbol_change', (newSymbol: { ticker: string }) => {
-            if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
-                onSymbolChange(newSymbol.ticker);
-            }
+          if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
+            onSymbolChange(newSymbol.ticker);
+          }
         });
       });
     };
-    
+
+    // Load the TradingView charting library script only once.
     if (!isScriptAppended.current) {
       const script = document.createElement('script');
-      script.id = 'tradingview-widget-script';
-      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+      script.id = 'tradingview-charting-library-script';
+      // IMPORTANT: Using tv.js, the correct library for programmatic control.
+      script.src = 'https://s3.tradingview.com/tv.js';
       script.async = true;
       script.onload = initializeWidget;
       document.head.appendChild(script);
       isScriptAppended.current = true;
     } else {
+      // If script is already loaded, just initialize the widget
       initializeWidget();
     }
 
+    // Cleanup: remove the widget when the component unmounts.
     return () => {
       if (widgetRef.current) {
         try {
           widgetRef.current.remove();
           widgetRef.current = null;
         } catch (error) {
-          console.error("Error removing TradingView widget:", error);
+          // It's possible the widget is already gone in some hot-reload scenarios.
         }
       }
     };
-  }, []); // Intentionally empty to run only once for script injection
+    // The empty dependency array ensures this effect runs only once when the component mounts.
+  }, []);
 
+  // This separate effect handles symbol changes coming from the parent component.
   useEffect(() => {
-    if (widgetRef.current && widgetRef.current.chart && typeof widgetRef.current.chart === 'function') {
-      const currentSymbol = widgetRef.current.symbol();
-      if (currentSymbol !== symbol) {
-         widgetRef.current.setSymbol(symbol, 'D', () => {});
-      }
+    if (widgetRef.current && typeof widgetRef.current.setSymbol === 'function') {
+      widgetRef.current.setSymbol(symbol, 'D', () => {});
     }
   }, [symbol]);
 
+  // Give the container a unique ID for the widget to attach to.
   return (
-    <div className="tradingview-widget-container h-full w-full">
-      <div id={`tradingview-widget-${React.useId()}`} ref={containerRef} className="tradingview-widget-container__widget h-full w-full"></div>
-      <div className="tradingview-widget-copyright text-xs text-muted-foreground text-center p-1">
-        <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank" className="hover:text-primary">
-          <span>Track all markets on TradingView</span>
-        </a>
-      </div>
-    </div>
+      <div id={`tradingview_widget_${React.useId()}`} ref={containerRef} className="h-full w-full" />
   );
 });
 TradingViewWidget.displayName = 'TradingViewWidget';

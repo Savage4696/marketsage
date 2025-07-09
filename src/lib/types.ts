@@ -3,8 +3,6 @@ export type NewsArticle = {
   title: string;
   source: string;
   time: string;
-  imageUrl: string;
-  dataAiHint?: string;
   description: string;
   url: string;
 };

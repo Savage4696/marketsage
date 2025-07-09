@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,6 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowUpRight, Bookmark, Rss, Smile, Frown, Meh, Sparkles } from 'lucide-react';
 import type { NewsArticle, AnalyzeNewsImpactOutput } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { getNewsFeed } from '@/ai/flows/get-news-feed';
 import { analyzeNewsImpact } from '@/ai/flows/analyze-news-impact';
 import { fetchNewsFromAPI } from '@/services/news-service';
 import { formatDistanceToNow } from 'date-fns';
@@ -56,8 +54,6 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
               title: article.title,
               source: article.source.name || 'Unknown Source',
               time: formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true }),
-              imageUrl: article.urlToImage || `https://placehold.co/600x400?text=${selectedMarkets[0] || 'News'}`,
-              dataAiHint: selectedMarkets[0] || 'business',
               description: article.description || 'No description available.',
               url: article.url,
             }));
@@ -111,7 +107,6 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
     <div className="space-y-4">
       {[...Array(5)].map((_, i) => (
         <div key={i} className="flex items-start gap-4 p-2">
-          <Skeleton className="h-[100px] w-[100px] rounded-lg" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-4/5" />
@@ -139,15 +134,6 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
             onClick={() => handleArticleClick(item)}
             className="flex items-start gap-4 cursor-pointer hover:bg-accent/50 p-2 rounded-lg transition-colors"
           >
-            <div className="relative w-[100px] h-[100px] shrink-0">
-                <Image
-                  src={item.imageUrl}
-                  alt={item.title}
-                  fill
-                  className="rounded-lg object-cover"
-                  data-ai-hint={item.dataAiHint}
-                />
-            </div>
             <div className="flex-1">
               <h3 className="font-semibold text-sm leading-snug">{item.title}</h3>
               <p className="text-xs text-muted-foreground mt-1">{item.source} &middot; {item.time}</p>
@@ -197,9 +183,6 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
               <DialogDescription>{selectedArticle.source} &middot; {selectedArticle.time}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
-              <div className="relative w-full h-64 rounded-lg overflow-hidden">
-                <Image src={selectedArticle.imageUrl} alt={selectedArticle.title} fill className="object-cover" />
-              </div>
               <p className="text-sm text-foreground/80">{selectedArticle.description}</p>
               <Card>
                 <CardHeader>

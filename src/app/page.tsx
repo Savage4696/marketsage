@@ -10,13 +10,21 @@ import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
-import type { GenerateMarketInsightsOutput } from '@/lib/types';
+import { generateCombinedAnalysis } from '@/ai/flows/generate-combined-analysis';
+import type { GenerateMarketInsightsOutput, NewsArticle } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardPage() {
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
   const [insights, setInsights] = React.useState<GenerateMarketInsightsOutput | null>(null);
   const [isGenerating, setIsGenerating] = React.useState(false);
+
+  // New state for combined analysis
+  const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
+  const [fetchedArticles, setFetchedArticles] = React.useState<NewsArticle[]>([]);
+  const [isAnalyzing, setIsAnalyzing] = React.useState(false);
+  const [combinedAnalysis, setCombinedAnalysis] = React.useState<string | null>(null);
+
   const { toast } = useToast();
 
   const handleGenerateInsights = React.useCallback(async () => {
@@ -45,6 +53,36 @@ export default function DashboardPage() {
     }
   }, [selectedMarkets, toast]);
 
+  // New handler for combined analysis
+  const handleGenerateCombinedAnalysis = React.useCallback(async () => {
+    if (!chartSymbol) {
+        toast({ variant: "destructive", title: "No Symbol", description: "No market symbol is selected in the chart." });
+        return;
+    }
+    if (fetchedArticles.length === 0) {
+        toast({ variant: "destructive", title: "No News", description: "There is no news in the feed to analyze." });
+        return;
+    }
+
+    setIsAnalyzing(true);
+    setCombinedAnalysis(null);
+    try {
+        const articlesForAnalysis = fetchedArticles.map(a => ({ title: a.title, description: a.description }));
+        const result = await generateCombinedAnalysis({ symbol: chartSymbol, articles: articlesForAnalysis });
+        setCombinedAnalysis(result.analysis);
+    } catch (error) {
+        console.error("Error generating combined analysis:", error);
+        toast({
+            variant: "destructive",
+            title: "Analysis Failed",
+            description: "An unexpected error occurred during the combined analysis.",
+        });
+        setCombinedAnalysis("Failed to generate analysis. Please try again later.");
+    } finally {
+        setIsAnalyzing(false);
+    }
+  }, [chartSymbol, fetchedArticles, toast]);
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background">
@@ -60,10 +98,19 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
                 <MarketInsightsCard insights={insights?.marketInsights} isLoading={isGenerating} />
-                <MarketSandboxChart />
+                <MarketSandboxChart
+                  symbol={chartSymbol}
+                  onSymbolChange={setChartSymbol}
+                  onAnalyze={handleGenerateCombinedAnalysis}
+                  isAnalyzing={isAnalyzing}
+                  analysis={combinedAnalysis}
+                />
               </div>
               <div className="lg:col-span-1">
-                <NewsFeedCard selectedMarkets={selectedMarkets} />
+                <NewsFeedCard
+                  selectedMarkets={selectedMarkets}
+                  onArticlesFetched={setFetchedArticles}
+                />
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

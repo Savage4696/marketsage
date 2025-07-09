@@ -1,57 +1,98 @@
 'use client';
 
-import React, { useEffect, useRef, memo } from 'react';
+import React, { useEffect, useRef, memo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Loader2, WandSparkles } from 'lucide-react';
+
+// Add TradingView to the window object for TypeScript
+declare global {
+  interface Window {
+    TradingView: any;
+  }
+}
+
+type TradingViewWidgetProps = {
+  symbol: string;
+  onSymbolChange: (symbol: string) => void;
+};
 
 // The core TradingView widget logic, memoized for performance
-const TradingViewWidget = memo(function TradingViewWidget() {
-  const container = useRef<HTMLDivElement>(null);
+const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChange }: TradingViewWidgetProps) {
+  const containerId = 'advanced-chart-widget-container';
+  const widgetRef = useRef<any>(null);
 
   useEffect(() => {
-    // Exit if the container ref isn't set or if the script is already there.
-    // This prevents duplicate scripts from being added on re-renders.
-    if (!container.current || container.current.querySelector('script')) {
-      return;
-    }
-
     const script = document.createElement("script");
     script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
     script.type = "text/javascript";
     script.async = true;
-    script.innerHTML = JSON.stringify({
-      "allow_symbol_change": true,
-      "calendar": false,
-      "details": false,
-      "hide_side_toolbar": true,
-      "hide_top_toolbar": false,
-      "hide_legend": false,
-      "hide_volume": false,
-      "hotlist": false,
-      "interval": "D",
-      "locale": "en",
-      "save_image": true,
-      "style": "1",
-      "symbol": "NASDAQ:AAPL",
-      "theme": "dark",
-      "timezone": "Etc/UTC",
-      "backgroundColor": "#0F0F0F",
-      "gridColor": "rgba(242, 242, 242, 0.06)",
-      "watchlist": [],
-      "withdateranges": false,
-      "compareSymbols": [],
-      "studies": [],
-      "autosize": true
-    });
-    
-    // Append the script to the container, which mimics the static HTML structure.
-    container.current.appendChild(script);
 
-  }, []);
+    script.onload = () => {
+      if (typeof window.TradingView !== 'undefined' && !widgetRef.current) {
+        const widget = new window.TradingView.widget({
+          "allow_symbol_change": true,
+          "calendar": false,
+          "details": false,
+          "hide_side_toolbar": true,
+          "hide_top_toolbar": false,
+          "hide_legend": false,
+          "hide_volume": false,
+          "hotlist": false,
+          "interval": "D",
+          "locale": "en",
+          "save_image": true,
+          "style": "1",
+          "symbol": symbol,
+          "theme": "dark",
+          "timezone": "Etc/UTC",
+          "backgroundColor": "#0F0F0F",
+          "gridColor": "rgba(242, 242, 242, 0.06)",
+          "watchlist": [],
+          "withdateranges": false,
+          "compareSymbols": [],
+          "studies": [],
+          "autosize": true,
+          "container_id": containerId
+        });
+        widgetRef.current = widget;
+
+        widget.onChartReady(() => {
+          widget.subscribe('symbol_change', (newSymbol: any) => {
+              if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
+                  onSymbolChange(newSymbol.ticker);
+              }
+          });
+        });
+      }
+    };
+    
+    document.head.appendChild(script);
+
+    return () => {
+      // Cleanup on unmount
+      if (widgetRef.current) {
+          widgetRef.current.remove();
+          widgetRef.current = null;
+      }
+      const scriptElement = document.querySelector(`script[src="${script.src}"]`);
+      if (scriptElement) {
+          scriptElement.remove();
+      }
+    }
+  }, []); // Run only once on mount
+
+  useEffect(() => {
+    if (widgetRef.current && widgetRef.current.symbol() !== symbol) {
+      widgetRef.current.setSymbol(symbol, 'D', () => {});
+    }
+  }, [symbol]);
   
-  // This structure precisely matches what the TradingView script expects.
   return (
-    <div className="tradingview-widget-container h-full w-full" ref={container}>
-      <div className="tradingview-widget-container__widget h-full w-full"></div>
+    <div className="tradingview-widget-container h-full w-full">
+      <div id={containerId} className="tradingview-widget-container__widget h-full w-full"></div>
       <div className="tradingview-widget-copyright text-xs text-muted-foreground text-center p-1">
         <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank" className="hover:text-primary">
           <span>Track all markets on TradingView</span>
@@ -64,16 +105,72 @@ TradingViewWidget.displayName = 'TradingViewWidget';
 
 
 // The exported component that wraps the widget in a Card for consistent UI
-export function MarketSandboxChart() {
+type MarketSandboxChartProps = {
+    symbol: string;
+    onSymbolChange: (symbol: string) => void;
+    onAnalyze: () => void;
+    isAnalyzing: boolean;
+    analysis: string | null;
+};
+
+export function MarketSandboxChart({ symbol, onSymbolChange, onAnalyze, isAnalyzing, analysis }: MarketSandboxChartProps) {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  
+  const handleAnalyzeClick = () => {
+    onAnalyze();
+    setIsDialogOpen(true);
+  };
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Market Sandbox</CardTitle>
-        <CardDescription>Live market chart from TradingView.</CardDescription>
-      </CardHeader>
-      <CardContent className="h-[400px] p-0">
-        <TradingViewWidget />
-      </CardContent>
-    </Card>
+    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-2">
+            <div>
+              <CardTitle>Market Sandbox</CardTitle>
+              <CardDescription>Live market chart. Change symbol by typing in the top left.</CardDescription>
+            </div>
+            <Button onClick={handleAnalyzeClick} disabled={isAnalyzing}>
+                {isAnalyzing ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <WandSparkles className="mr-2 h-4 w-4" />
+                )}
+                Analyze with News
+            </Button>
+        </CardHeader>
+        <CardContent className="h-[400px] p-0">
+          <TradingViewWidget symbol={symbol} onSymbolChange={onSymbolChange} />
+        </CardContent>
+      </Card>
+
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>AI-Powered Analysis for {symbol}</DialogTitle>
+          <DialogDescription>
+            Combining live market context with the latest news feed for a comprehensive insight.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4 max-h-[70vh] overflow-y-auto pr-4">
+            {isAnalyzing ? (
+                <div className="space-y-4">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-4/5" />
+                    <Skeleton className="h-4 w-full mt-4" />
+                    <Skeleton className="h-4 w-3/5" />
+                </div>
+            ) : analysis ? (
+                <div className="prose prose-sm max-w-none text-foreground whitespace-pre-wrap font-sans">
+                    {analysis}
+                </div>
+            ) : (
+                 <p className="text-sm text-muted-foreground">No analysis available. Click the analyze button to generate insights.</p>
+            )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Close</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

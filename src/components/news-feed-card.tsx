@@ -14,9 +14,12 @@ import type { NewsArticle, AnalyzeNewsImpactOutput } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { getNewsFeed } from '@/ai/flows/get-news-feed';
 import { analyzeNewsImpact } from '@/ai/flows/analyze-news-impact';
+import { fetchNewsFromAPI } from '@/services/news-service';
+import { formatDistanceToNow } from 'date-fns';
 
 type NewsFeedCardProps = {
   selectedMarkets: string[];
+  onArticlesFetched: (articles: NewsArticle[]) => void;
 };
 
 const SentimentIcon = ({ sentiment }: { sentiment: 'positive' | 'negative' | 'neutral' | undefined }) => {
@@ -26,7 +29,7 @@ const SentimentIcon = ({ sentiment }: { sentiment: 'positive' | 'negative' | 'ne
   return null;
 }
 
-export function NewsFeedCard({ selectedMarkets }: NewsFeedCardProps) {
+export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCardProps) {
   const [articles, setArticles] = React.useState<NewsArticle[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [saved, setSaved] = React.useState<number[]>([]);
@@ -39,34 +42,42 @@ export function NewsFeedCard({ selectedMarkets }: NewsFeedCardProps) {
     const fetchNews = async () => {
       if (selectedMarkets.length === 0) {
         setArticles([]);
+        onArticlesFetched([]);
         setIsLoading(false);
         return;
       }
       setIsLoading(true);
       try {
-        const result = await getNewsFeed({ marketCategories: selectedMarkets });
-        if (result && result.articles) {
-          const formattedArticles: NewsArticle[] = result.articles.map((article, index) => ({
-            id: index,
-            title: article.title,
-            source: article.source,
-            time: article.time,
-            imageUrl: 'https://placehold.co/600x400',
-            dataAiHint: article.dataAiHint,
-            description: article.description || 'No description provided.',
-            url: article.url,
-          }));
-          setArticles(formattedArticles);
+        const rawArticles = await fetchNewsFromAPI({ categories: selectedMarkets });
+
+        if (rawArticles && rawArticles.length > 0) {
+            const formattedArticles: NewsArticle[] = rawArticles.map((article, index) => ({
+              id: index,
+              title: article.title,
+              source: article.source.name || 'Unknown Source',
+              time: formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true }),
+              imageUrl: article.urlToImage || `https://placehold.co/600x400?text=${selectedMarkets[0] || 'News'}`,
+              dataAiHint: selectedMarkets[0] || 'business',
+              description: article.description || 'No description available.',
+              url: article.url,
+            }));
+            setArticles(formattedArticles);
+            onArticlesFetched(formattedArticles);
+        } else {
+            setArticles([]);
+            onArticlesFetched([]);
         }
       } catch (error) {
         console.error('Failed to fetch news feed:', error);
+        setArticles([]);
+        onArticlesFetched([]);
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchNews();
-  }, [selectedMarkets]);
+  }, [selectedMarkets, onArticlesFetched]);
 
   const handleArticleClick = async (article: NewsArticle) => {
     setSelectedArticle(article);
@@ -119,34 +130,61 @@ export function NewsFeedCard({ selectedMarkets }: NewsFeedCardProps) {
         <p className="text-muted-foreground">Select markets in the sidebar to see the latest news.</p>
     </div>
   );
+  
+  const renderArticleList = () => (
+    <div className="space-y-2">
+      {articles.map((item) => (
+        <DialogTrigger asChild key={item.id}>
+          <div
+            onClick={() => handleArticleClick(item)}
+            className="flex items-start gap-4 cursor-pointer hover:bg-accent/50 p-2 rounded-lg transition-colors"
+          >
+            <div className="relative w-[100px] h-[100px] shrink-0">
+                <Image
+                  src={item.imageUrl}
+                  alt={item.title}
+                  fill
+                  className="rounded-lg object-cover"
+                  data-ai-hint={item.dataAiHint}
+                />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-sm leading-snug">{item.title}</h3>
+              <p className="text-xs text-muted-foreground mt-1">{item.source} &middot; {item.time}</p>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="shrink-0"
+              onClick={(e) => toggleSave(e, item.id)}
+            >
+              <Bookmark className={cn('h-5 w-5 transition-colors', saved.includes(item.id) ? 'fill-accent text-accent' : 'text-muted-foreground')} />
+            </Button>
+          </div>
+        </DialogTrigger>
+      ))}
+    </div>
+  );
+
+  const renderContent = () => {
+    if (isLoading) return renderLoadingSkeleton();
+    if (articles.length > 0) return renderArticleList();
+    return renderEmptyState();
+  };
 
   return (
     <Dialog onOpenChange={(open) => !open && setSelectedArticle(null)}>
       <Card className="h-full flex flex-col">
         <CardHeader>
-          <CardTitle>News Feed</CardTitle>
-          <CardDescription>AI-curated news from top financial sources. Click an article for analysis.</CardDescription>
+          <CardTitle className="flex items-center gap-2">
+            <Rss className="h-5 w-5" />
+            News Feed
+          </CardTitle>
+          <CardDescription>AI-curated news from top financial sources.</CardDescription>
         </CardHeader>
         <CardContent className="flex-grow p-0">
           <ScrollArea className="h-[500px] px-6">
-            {isLoading ? renderLoadingSkeleton() : articles.length > 0 ? (
-              <div className="space-y-2">
-                {articles.map((item) => (
-                  <DialogTrigger asChild key={item.id}>
-                    <div onClick={() => handleArticleClick(item)} className="flex items-start gap-4 cursor-pointer hover:bg-accent/50 p-2 rounded-lg transition-colors">
-                      <Image src={item.imageUrl} alt={item.title} width={100} height={100} className="rounded-lg object-cover aspect-square" data-ai-hint={item.dataAiHint} />
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-sm leading-snug">{item.title}</h3>
-                        <p className="text-xs text-muted-foreground mt-1">{item.source} &middot; {item.time}</p>
-                      </div>
-                      <Button variant="ghost" size="icon" className="shrink-0" onClick={(e) => toggleSave(e, item.id)}>
-                        <Bookmark className={cn('h-5 w-5 transition-colors', saved.includes(item.id) ? 'fill-accent text-accent' : 'text-muted-foreground')} />
-                      </Button>
-                    </div>
-                  </DialogTrigger>
-                ))}
-              </div>
-            ) : renderEmptyState()}
+            {renderContent()}
           </ScrollArea>
         </CardContent>
       </Card>
@@ -159,6 +197,9 @@ export function NewsFeedCard({ selectedMarkets }: NewsFeedCardProps) {
               <DialogDescription>{selectedArticle.source} &middot; {selectedArticle.time}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
+              <div className="relative w-full h-64 rounded-lg overflow-hidden">
+                <Image src={selectedArticle.imageUrl} alt={selectedArticle.title} fill className="object-cover" />
+              </div>
               <p className="text-sm text-foreground/80">{selectedArticle.description}</p>
               <Card>
                 <CardHeader>

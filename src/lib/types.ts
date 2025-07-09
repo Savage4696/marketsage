@@ -31,6 +31,7 @@ export type GenkitNewsArticle = {
   dataAiHint: string;
   description: string;
   url: string;
+  urlToImage?: string; // Add optional urlToImage
 };
 export type GetNewsFeedInput = {
   marketCategories: string[];
@@ -56,4 +57,16 @@ export type AnalyzeNewsImpactInput = {
 export type AnalyzeNewsImpactOutput = {
   impactAnalysis: string;
   sentiment: 'positive' | 'negative' | 'neutral';
+};
+
+// Types for generate-combined-analysis.ts
+export type GenerateCombinedAnalysisInput = {
+    symbol: string;
+    articles: {
+        title: string;
+        description: string;
+    }[];
+};
+export type GenerateCombinedAnalysisOutput = {
+    analysis: string;
 };

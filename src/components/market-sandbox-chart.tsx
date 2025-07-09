@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState, memo } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter as DialogFooterContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2, WandSparkles } from 'lucide-react';
 
@@ -121,12 +121,15 @@ export function MarketSandboxChart({ symbol, onSymbolChange, onAnalyze, isAnalyz
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-2">
-            <div>
-              <CardTitle>Market Sandbox</CardTitle>
-              <CardDescription>Live market chart. Change symbol by typing in the top left.</CardDescription>
-            </div>
-            <Button onClick={handleAnalyzeClick} disabled={isAnalyzing}>
+        <CardHeader>
+            <CardTitle>Market Sandbox</CardTitle>
+            <CardDescription>Live market chart. Change symbol by typing in the top left.</CardDescription>
+        </CardHeader>
+        <CardContent className="h-[400px] p-0">
+          <TradingViewWidget symbol={symbol} onSymbolChange={onSymbolChange} />
+        </CardContent>
+        <CardFooter>
+            <Button onClick={handleAnalyzeClick} disabled={isAnalyzing} className="w-full">
                 {isAnalyzing ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
@@ -134,10 +137,7 @@ export function MarketSandboxChart({ symbol, onSymbolChange, onAnalyze, isAnalyz
                 )}
                 Analyze with News
             </Button>
-        </CardHeader>
-        <CardContent className="h-[400px] p-0">
-          <TradingViewWidget symbol={symbol} onSymbolChange={onSymbolChange} />
-        </CardContent>
+        </CardFooter>
       </Card>
 
       <DialogContent className="sm:max-w-2xl">
@@ -164,9 +164,9 @@ export function MarketSandboxChart({ symbol, onSymbolChange, onAnalyze, isAnalyz
                  <p className="text-sm text-muted-foreground">No analysis available. Click the analyze button to generate insights.</p>
             )}
         </div>
-        <DialogFooter>
+        <DialogFooterContent>
           <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Close</Button>
-        </DialogFooter>
+        </DialogFooterContent>
       </DialogContent>
     </Dialog>
   );

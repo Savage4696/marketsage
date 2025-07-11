@@ -103,61 +103,6 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
     setSaved((prev) => (prev.includes(id) ? prev.filter((savedId) => savedId !== id) : [...prev, id]));
   };
 
-  const renderLoadingSkeleton = () => (
-    <div className="space-y-4">
-      {[...Array(5)].map((_, i) => (
-        <div key={i} className="flex items-start gap-4 p-2">
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-4/5" />
-            <Skeleton className="h-3 w-1/3 mt-1" />
-          </div>
-          <Skeleton className="h-10 w-10 rounded-full" />
-        </div>
-      ))}
-    </div>
-  );
-  
-  const renderEmptyState = () => (
-    <div className="flex flex-col items-center justify-center text-center h-[500px]">
-        <Rss className="h-12 w-12 text-muted-foreground mb-4" />
-        <p className="text-lg font-medium">Live News Feed</p>
-        <p className="text-muted-foreground">Select markets in the sidebar to see the latest news.</p>
-    </div>
-  );
-  
-  const renderArticleList = () => (
-    <div className="space-y-2">
-      {articles.map((item) => (
-        <DialogTrigger asChild key={item.id}>
-          <div
-            onClick={() => handleArticleClick(item)}
-            className="flex items-start gap-4 cursor-pointer hover:bg-accent/50 p-2 rounded-lg transition-colors"
-          >
-            <div className="flex-1">
-              <h3 className="font-semibold text-sm leading-snug">{item.title}</h3>
-              <p className="text-xs text-muted-foreground mt-1">{item.source} &middot; {item.time}</p>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0"
-              onClick={(e) => toggleSave(e, item.id)}
-            >
-              <Bookmark className={cn('h-5 w-5 transition-colors', saved.includes(item.id) ? 'fill-accent text-accent' : 'text-muted-foreground')} />
-            </Button>
-          </div>
-        </DialogTrigger>
-      ))}
-    </div>
-  );
-
-  const renderContent = () => {
-    if (isLoading) return renderLoadingSkeleton();
-    if (articles.length > 0) return renderArticleList();
-    return renderEmptyState();
-  };
-
   return (
     <Dialog onOpenChange={(open) => !open && setSelectedArticle(null)}>
       <Card className="h-full flex flex-col">
@@ -170,7 +115,50 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
         </CardHeader>
         <CardContent className="flex-grow p-0">
           <ScrollArea className="h-[500px] px-6">
-            {renderContent()}
+            {isLoading ? (
+               <div className="space-y-4">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="flex items-start gap-4 p-2">
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-4/5" />
+                      <Skeleton className="h-3 w-1/3 mt-1" />
+                    </div>
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                  </div>
+                ))}
+              </div>
+            ) : articles.length > 0 ? (
+                <div className="space-y-2">
+                {articles.map((item) => (
+                  <DialogTrigger asChild key={item.id}>
+                    <div
+                      onClick={() => handleArticleClick(item)}
+                      className="flex items-start gap-4 cursor-pointer hover:bg-accent/50 p-2 rounded-lg transition-colors"
+                    >
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-sm leading-snug">{item.title}</h3>
+                        <p className="text-xs text-muted-foreground mt-1">{item.source} &middot; {item.time}</p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="shrink-0"
+                        onClick={(e) => toggleSave(e, item.id)}
+                      >
+                        <Bookmark className={cn('h-5 w-5 transition-colors', saved.includes(item.id) ? 'fill-accent text-accent' : 'text-muted-foreground')} />
+                      </Button>
+                    </div>
+                  </DialogTrigger>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center text-center h-[500px]">
+                  <Rss className="h-12 w-12 text-muted-foreground mb-4" />
+                  <p className="text-lg font-medium">Live News Feed</p>
+                  <p className="text-muted-foreground">Select markets in the sidebar to see the latest news.</p>
+              </div>
+            )}
           </ScrollArea>
         </CardContent>
       </Card>

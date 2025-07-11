@@ -28,7 +28,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         widgetRef.current = null;
       }
 
-      const widget = new (window as any).TradingView.widget({
+      const widgetOptions = {
         autosize: true,
         symbol: symbol,
         interval: "D",
@@ -37,24 +37,23 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         style: "1",
         locale: "en",
         enable_publishing: false,
-        allow_symbol_change: true, // This is key for the analysis feature
+        allow_symbol_change: true,
         container_id: containerRef.current.id,
         hide_side_toolbar: true,
         details: false,
         hotlist: false,
         calendar: false,
-      });
+        onReady: (widget: any) => {
+          widgetRef.current = widget;
+          widget.subscribe('symbol_change', (newSymbol: { ticker: string }) => {
+            if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
+              onSymbolChange(newSymbol.ticker);
+            }
+          });
+        },
+      };
 
-      widgetRef.current = widget;
-
-      // The onChartReady callback ensures we don't try to interact with the widget before it's fully loaded.
-      widget.onChartReady(() => {
-        widget.subscribe('symbol_change', (newSymbol: { ticker: string }) => {
-          if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
-            onSymbolChange(newSymbol.ticker);
-          }
-        });
-      });
+      const widget = new (window as any).TradingView.widget(widgetOptions);
     };
 
     // Load the TradingView charting library script only once.
@@ -74,7 +73,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
 
     // Cleanup: remove the widget when the component unmounts.
     return () => {
-      if (widgetRef.current) {
+      if (widgetRef.current && typeof widgetRef.current.remove === 'function') {
         try {
           widgetRef.current.remove();
           widgetRef.current = null;

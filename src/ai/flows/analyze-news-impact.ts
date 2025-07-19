@@ -19,6 +19,9 @@ const AnalyzeNewsImpactInputSchema = z.object({
 const AnalyzeNewsImpactOutputSchema = z.object({
   impactAnalysis: z.string().describe('A concise analysis of how the news might impact the specified markets.'),
   sentiment: z.enum(['positive', 'negative', 'neutral']).describe('The overall market sentiment derived from the news (positive, negative, or neutral).'),
+  confidence: z.number().min(0).max(100).describe('A confidence score (0-100) in the analysis provided.'),
+  riskLevel: z.enum(['low', 'moderate', 'high']).describe('The estimated risk level associated with the news volatility.'),
+  trend: z.enum(['uptrend', 'downtrend', 'sideways', 'consolidation', 'volatile']).describe('The predicted market trend based on the news.'),
 });
 
 export async function analyzeNewsImpact(input: AnalyzeNewsImpactInput): Promise<AnalyzeNewsImpactOutput> {
@@ -35,9 +38,12 @@ const analyzeNewsImpactPrompt = ai.definePrompt({
   Article Title: {{{title}}}
   Article Content/Summary: {{{content}}}
 
-  Based on this information, perform the following tasks:
-  1. Determine the overall sentiment (positive, negative, or neutral) regarding its impact on the specified financial markets.
-  2. Provide a concise but insightful analysis explaining why and how this news could affect the markets. Focus on the most likely outcomes.
+  Based on this information, perform the following tasks and provide your response in the required JSON format:
+  1.  **Impact Analysis:** Provide a concise but insightful analysis explaining why and how this news could affect the markets. Focus on the most likely outcomes.
+  2.  **Sentiment:** Determine the overall sentiment (positive, negative, or neutral) regarding its impact on the specified financial markets.
+  3.  **Confidence Score:** Provide a confidence score from 0-100 representing how certain you are about your analysis.
+  4.  **Risk Level:** Assess the market volatility introduced by this news and classify the risk as 'low', 'moderate', or 'high'.
+  5.  **Predicted Trend:** Predict the likely market trend following this news. Choose from 'uptrend', 'downtrend', 'sideways', 'consolidation', or 'volatile'.
   `,
 });
 

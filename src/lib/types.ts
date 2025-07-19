@@ -53,6 +53,9 @@ export type AnalyzeNewsImpactInput = {
 export type AnalyzeNewsImpactOutput = {
   impactAnalysis: string;
   sentiment: 'positive' | 'negative' | 'neutral';
+  confidence: number;
+  riskLevel: 'low' | 'moderate' | 'high';
+  trend: 'uptrend' | 'downtrend' | 'sideways' | 'consolidation' | 'volatile';
 };
 
 // Types for generate-combined-analysis.ts

@@ -6,9 +6,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from "@/hooks/use-toast";
-import { ArrowUpRight, Bookmark, Rss, Smile, Frown, Meh, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Rss, Smile, Frown, Meh, Sparkles, TrendingUp, TrendingDown, Minus, AreaChart } from 'lucide-react';
 import type { NewsArticle, AnalyzeNewsImpactOutput } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { analyzeNewsImpact } from '@/ai/flows/analyze-news-impact';
@@ -26,6 +27,18 @@ const SentimentIcon = ({ sentiment }: { sentiment: 'positive' | 'negative' | 'ne
   if (sentiment === 'neutral') return <Meh className="h-4 w-4 mr-2 text-gray-500" />;
   return null;
 }
+
+const TrendIcon = ({ trend }: { trend: 'uptrend' | 'downtrend' | 'sideways' | 'consolidation' | 'volatile' | undefined }) => {
+  switch (trend) {
+    case 'uptrend': return <TrendingUp className="h-4 w-4 mr-2 text-green-500" />;
+    case 'downtrend': return <TrendingDown className="h-4 w-4 mr-2 text-red-500" />;
+    case 'sideways': return <Minus className="h-4 w-4 mr-2 text-gray-500" />;
+    case 'consolidation': return <AreaChart className="h-4 w-4 mr-2 text-blue-500" />;
+    case 'volatile': return <TrendingUp className="h-4 w-4 mr-2 text-orange-500" />; // Or a different icon
+    default: return null;
+  }
+};
+
 
 export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCardProps) {
   const [articles, setArticles] = React.useState<NewsArticle[]>([]);
@@ -187,23 +200,52 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                 <CardContent>
                   {isAnalyzing ? (
                     <div className="space-y-4">
-                      <div className="flex items-center gap-4">
-                          <Skeleton className="h-8 w-24 rounded-full" />
-                      </div>
+                      <Skeleton className="h-6 w-1/4 rounded-md" />
+                      <Skeleton className="h-4 w-full" />
                       <Skeleton className="h-4 w-full" />
                       <Skeleton className="h-4 w-4/5" />
+                      <div className="grid grid-cols-2 gap-4 pt-4">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                      </div>
                     </div>
                   ) : analysis ? (
                     <div className="space-y-4">
+                        <div>
+                            <h4 className="font-semibold text-sm mb-2">Confidence Rate</h4>
+                            <div className="flex items-center gap-2">
+                                <Progress value={analysis.confidence} className="w-full" />
+                                <span className="font-bold text-sm text-muted-foreground">{analysis.confidence}%</span>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-3 gap-4">
+                            <div>
+                                <h4 className="font-semibold text-sm mb-2">Sentiment</h4>
+                                <Badge variant="outline" className="text-base capitalize">
+                                <SentimentIcon sentiment={analysis.sentiment} />
+                                {analysis.sentiment}
+                                </Badge>
+                            </div>
+                            <div>
+                                <h4 className="font-semibold text-sm mb-2">Risk Level</h4>
+                                <Badge variant="outline" className={cn("text-base capitalize", 
+                                    analysis.riskLevel === 'low' && 'border-green-500 text-green-500',
+                                    analysis.riskLevel === 'moderate' && 'border-orange-500 text-orange-500',
+                                    analysis.riskLevel === 'high' && 'border-red-500 text-red-500'
+                                )}>
+                                {analysis.riskLevel}
+                                </Badge>
+                            </div>
+                            <div>
+                                <h4 className="font-semibold text-sm mb-2">Trend</h4>
+                                <Badge variant="outline" className="text-base capitalize">
+                                    <TrendIcon trend={analysis.trend} />
+                                    {analysis.trend}
+                                </Badge>
+                            </div>
+                        </div>
                       <div>
-                        <h4 className="font-semibold text-sm mb-2">Sentiment</h4>
-                        <Badge variant="outline" className="text-base capitalize">
-                           <SentimentIcon sentiment={analysis.sentiment} />
-                           {analysis.sentiment}
-                        </Badge>
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-sm mb-2">Analysis</h4>
+                        <h4 className="font-semibold text-sm mb-2 mt-2">Analysis Statement</h4>
                         <p className="text-sm text-muted-foreground">{analysis.impactAnalysis}</p>
                       </div>
                     </div>

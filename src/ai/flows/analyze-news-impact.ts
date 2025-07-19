@@ -32,18 +32,19 @@ const analyzeNewsImpactPrompt = ai.definePrompt({
   name: 'analyzeNewsImpactPrompt',
   input: { schema: AnalyzeNewsImpactInputSchema },
   output: { schema: AnalyzeNewsImpactOutputSchema },
-  prompt: `You are an expert financial analyst AI. Analyze the following news article and provide insights on its potential impact on the specified market categories.
+  prompt: `You are an expert financial analyst AI specializing in real-time news impact assessment for professional traders. Analyze the following news article for its immediate and near-term impact on the specified market categories.
 
-  Market Categories to Analyze: {{#each marketCategories}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
-  Article Title: {{{title}}}
-  Article Content/Summary: {{{content}}}
+  **Market Categories to Analyze:** {{#each marketCategories}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+  **Article Title:** {{{title}}}
+  **Article Content/Summary:** {{{content}}}
 
-  Based on this information, perform the following tasks and provide your response in the required JSON format:
-  1.  **Impact Analysis:** Provide a concise but insightful analysis explaining why and how this news could affect the markets. Focus on the most likely outcomes.
-  2.  **Sentiment:** Determine the overall sentiment (positive, negative, or neutral) regarding its impact on the specified financial markets.
-  3.  **Confidence Score:** Provide a confidence score from 0-100 representing how certain you are about your analysis.
-  4.  **Risk Level:** Assess the market volatility introduced by this news and classify the risk as 'low', 'moderate', or 'high'.
-  5.  **Predicted Trend:** Predict the likely market trend following this news. Choose from 'uptrend', 'downtrend', 'sideways', 'consolidation', or 'volatile'.
+  Based on this information, perform the following tasks and provide your response in the required JSON format. Your analysis must be precise and explain the "why."
+
+  1.  **Impact Analysis:** Provide a sharp, insightful analysis explaining the mechanism by which this news could affect the markets. Go beyond the obvious. What are the first and second-order effects?
+  2.  **Sentiment:** Quantify the market sentiment. Is it bullish (positive), bearish (negative), or neutral?
+  3.  **Confidence Score:** Provide a confidence score (0-100) representing your certainty in the analysis, based on the clarity and impact of the news.
+  4.  **Risk Level:** Classify the market volatility risk introduced by this news as 'low', 'moderate', or 'high'. Explain your reasoning (e.g., "High risk due to unexpected policy change from a central bank").
+  5.  **Predicted Trend:** Based on the news, predict the most likely market trend. Choose from 'uptrend', 'downtrend', 'sideways', 'consolidation', or 'volatile'.
   `,
 });
 

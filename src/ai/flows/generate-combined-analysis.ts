@@ -66,12 +66,15 @@ const generateCombinedAnalysisFlow = ai.defineFlow(
         while (attempts < maxAttempts) {
             try {
                 const { output } = await prompt(input);
-                return output!;
+                if (!output) {
+                    throw new Error('AI failed to return an analysis.');
+                }
+                return output;
             } catch (error) {
                 attempts++;
                 if (attempts >= maxAttempts) {
                     console.error(`Final attempt failed for generateCombinedAnalysisFlow. Error:`, error);
-                    throw error;
+                    throw new Error('Failed to generate analysis after multiple attempts. The AI service may be temporarily unavailable.');
                 }
                 const delay = initialDelay * (2 ** (attempts - 1));
                 console.warn(`Attempt ${attempts} failed for generateCombinedAnalysisFlow. Retrying in ${delay}ms...`, error);

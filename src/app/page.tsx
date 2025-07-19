@@ -18,13 +18,10 @@ export default function DashboardPage() {
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
   const [insights, setInsights] = React.useState<GenerateMarketInsightsOutput | null>(null);
   const [isGenerating, setIsGenerating] = React.useState(false);
-
-  // New state for combined analysis
   const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
   const [fetchedArticles, setFetchedArticles] = React.useState<NewsArticle[]>([]);
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const [combinedAnalysis, setCombinedAnalysis] = React.useState<string | null>(null);
-
   const { toast } = useToast();
 
   const handleGenerateInsights = React.useCallback(async () => {
@@ -46,21 +43,20 @@ export default function DashboardPage() {
       toast({
         variant: "destructive",
         title: "Error Generating Insights",
-        description: "An unexpected error occurred. Please try again later.",
+        description: error instanceof Error ? error.message : "An unexpected error occurred. Please try again later.",
       });
     } finally {
       setIsGenerating(false);
     }
   }, [selectedMarkets, toast]);
 
-  // New handler for combined analysis
   const handleGenerateCombinedAnalysis = React.useCallback(async () => {
     if (!chartSymbol) {
         toast({ variant: "destructive", title: "No Symbol", description: "No market symbol is selected in the chart." });
         return;
     }
     if (fetchedArticles.length === 0) {
-        toast({ variant: "destructive", title: "No News", description: "There is no news in the feed to analyze." });
+        toast({ variant: "destructive", title: "No News", description: "There are no news articles in the feed to analyze." });
         return;
     }
 
@@ -72,12 +68,13 @@ export default function DashboardPage() {
         setCombinedAnalysis(result.analysis);
     } catch (error) {
         console.error("Error generating combined analysis:", error);
+        const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred during the combined analysis.";
         toast({
             variant: "destructive",
             title: "Analysis Failed",
-            description: "An unexpected error occurred during the combined analysis.",
+            description: errorMessage,
         });
-        setCombinedAnalysis("Failed to generate analysis. Please try again later.");
+        setCombinedAnalysis(errorMessage);
     } finally {
         setIsAnalyzing(false);
     }
@@ -95,8 +92,8 @@ export default function DashboardPage() {
         <SidebarInset className="flex-1">
           <DashboardHeader />
           <main className="p-4 sm:p-6 lg:p-8 space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-6">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+              <div className="xl:col-span-2 space-y-6">
                 <MarketInsightsCard insights={insights?.marketInsights} isLoading={isGenerating} />
                 <MarketSandboxChart
                   symbol={chartSymbol}
@@ -104,9 +101,10 @@ export default function DashboardPage() {
                   onAnalyze={handleGenerateCombinedAnalysis}
                   isAnalyzing={isAnalyzing}
                   analysis={combinedAnalysis}
+                  hasNews={fetchedArticles.length > 0}
                 />
               </div>
-              <div className="lg:col-span-1">
+              <div className="xl:col-span-1">
                 <NewsFeedCard
                   selectedMarkets={selectedMarkets}
                   onArticlesFetched={setFetchedArticles}

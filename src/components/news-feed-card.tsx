@@ -65,6 +65,11 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
         }
       } catch (error) {
         console.error('Failed to fetch news feed:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to Fetch News',
+          description: 'Could not retrieve news articles. Please check your connection or API key.',
+        });
         setArticles([]);
         onArticlesFetched([]);
       } finally {
@@ -73,7 +78,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
     };
 
     fetchNews();
-  }, [selectedMarkets, onArticlesFetched]);
+  }, [selectedMarkets, onArticlesFetched, toast]);
 
   const handleArticleClick = async (article: NewsArticle) => {
     setSelectedArticle(article);

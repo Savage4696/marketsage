@@ -26,10 +26,8 @@ export type GenkitNewsArticle = {
   title: string;
   source: string;
   time: string;
-  dataAiHint: string;
   description: string;
   url: string;
-  urlToImage?: string; // Add optional urlToImage
 };
 export type GetNewsFeedInput = {
   marketCategories: string[];

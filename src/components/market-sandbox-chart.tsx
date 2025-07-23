@@ -49,20 +49,22 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         details: false,
         hotlist: false,
         calendar: false,
-        studies: ["RSI", "MACD"], // Add some default indicators
+        studies: ["RSI", "MACD"],
+        onChartReady: () => {
+          const widget = widgetRef.current;
+          if (!widget) return;
+          
+          widget.subscribe('symbol_change', (newSymbol: { ticker: string }) => {
+            if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
+              onSymbolChange(newSymbol.ticker);
+            }
+          });
+        },
       };
 
       const widget = new (window as any).TradingView.widget(widgetOptions);
       widgetRef.current = widget;
 
-      widget.onChartReady().then(() => {
-          if (!widgetRef.current) return;
-          widgetRef.current.subscribe('symbol_change', (newSymbol: { ticker: string }) => {
-            if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
-              onSymbolChange(newSymbol.ticker);
-            }
-          });
-      });
     };
 
     if (!document.getElementById('tradingview-charting-library-script')) {

@@ -69,3 +69,17 @@ export type GenerateCombinedAnalysisInput = {
 export type GenerateCombinedAnalysisOutput = {
     analysis: string;
 };
+
+// Types for generate-trade-recommendation.ts
+export type GenerateTradeRecommendationInput = {
+  symbol: string;
+  riskPercent: number;
+};
+export type TradeRecommendation = {
+  signal: 'BUY' | 'SELL' | 'HOLD' | 'ERROR';
+  entryPrice: number;
+  stopLoss: number;
+  takeProfit: number;
+  confidence: number;
+  rationale: string;
+};

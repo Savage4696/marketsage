@@ -8,15 +8,21 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { generateTradeRecommendation } from '@/ai/flows/generate-trade-recommendation';
 import type { TradeRecommendation } from '@/lib/types';
 import { Loader2, WandSparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChange }: { symbol: string; onSymbolChange: (symbol: string) => void }) {
+const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChange, timeframe }: { symbol: string; onSymbolChange: (symbol: string) => void, timeframe: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<any>(null);
-  const isScriptAppended = useRef(false);
   const chartId = `tradingview_widget_${useId()}`;
 
   useEffect(() => {
@@ -31,7 +37,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
       const widgetOptions = {
         autosize: true,
         symbol: symbol,
-        interval: "D",
+        interval: timeframe,
         timezone: "Etc/UTC",
         theme: "dark",
         style: "1",
@@ -43,17 +49,19 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         details: false,
         hotlist: false,
         calendar: false,
+        studies: ["RSI", "MACD"], // Add some default indicators
       };
 
       const widget = new (window as any).TradingView.widget(widgetOptions);
+      widgetRef.current = widget;
 
-      widget.onready(() => {
-        widgetRef.current = widget;
-        widget.subscribe('symbol_change', (newSymbol: { ticker: string }) => {
-          if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
-            onSymbolChange(newSymbol.ticker);
-          }
-        });
+      widget.onChartReady().then(() => {
+          if (!widgetRef.current) return;
+          widgetRef.current.subscribe('symbol_change', (newSymbol: { ticker: string }) => {
+            if (newSymbol && newSymbol.ticker && newSymbol.ticker !== symbol) {
+              onSymbolChange(newSymbol.ticker);
+            }
+          });
       });
     };
 
@@ -68,7 +76,6 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         initializeWidget();
     }
 
-
     return () => {
       if (widgetRef.current && typeof widgetRef.current.remove === 'function') {
         try {
@@ -82,10 +89,16 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
   }, []);
 
   useEffect(() => {
-    if (widgetRef.current && typeof widgetRef.current.setSymbol === 'function') {
-      widgetRef.current.setSymbol(symbol, 'D', () => {});
+    if (widgetRef.current && widgetRef.current.chart && typeof widgetRef.current.chart === 'function') {
+        widgetRef.current.chart().setSymbol(symbol, () => {});
     }
   }, [symbol]);
+
+  useEffect(() => {
+      if (widgetRef.current && widgetRef.current.chart && typeof widgetRef.current.chart === 'function') {
+          widgetRef.current.chart().setResolution(timeframe, () => {});
+      }
+  }, [timeframe]);
 
   return (
       <div id={chartId} ref={containerRef} className="h-full w-full" />
@@ -93,9 +106,20 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
 });
 TradingViewWidget.displayName = 'TradingViewWidget';
 
+const timeframes = [
+    { value: '1', label: '1 Minute' },
+    { value: '5', label: '5 Minutes' },
+    { value: '15', label: '15 Minutes' },
+    { value: '60', label: '1 Hour' },
+    { value: '240', label: '4 Hours' },
+    { value: 'D', label: '1 Day' },
+    { value: 'W', label: '1 Week' },
+];
+
 
 export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string; onSymbolChange: (symbol: string) => void }) {
   const [riskPercent, setRiskPercent] = useState(1);
+  const [timeframe, setTimeframe] = useState('D');
   const [recommendation, setRecommendation] = useState<TradeRecommendation | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
@@ -103,11 +127,10 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
     setIsAnalyzing(true);
     setRecommendation(null);
     try {
-      const result = await generateTradeRecommendation({ symbol, riskPercent });
+      const result = await generateTradeRecommendation({ symbol, riskPercent, timeframe });
       setRecommendation(result);
     } catch (error) {
       console.error("Failed to generate trade recommendation:", error);
-      // You could add a toast notification here to inform the user
       const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
       setRecommendation({
         signal: 'ERROR',
@@ -134,6 +157,16 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
             </div>
         )
     }
+
+    if (recommendation.signal === 'HOLD') {
+        return (
+            <div className="text-center text-muted-foreground">
+                <p className="font-bold text-lg">HOLD</p>
+                <p className="text-sm">{recommendation.rationale}</p>
+            </div>
+        )
+    }
+
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -179,22 +212,38 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
           <CardDescription>Live market chart. Change symbol by typing in the top-left corner of the chart.</CardDescription>
       </CardHeader>
       <CardContent className="h-[400px] p-0">
-        <TradingViewWidget symbol={symbol} onSymbolChange={onSymbolChange} />
+        <TradingViewWidget symbol={symbol} onSymbolChange={onSymbolChange} timeframe={timeframe}/>
       </CardContent>
       <CardFooter className="flex-col items-start pt-6 space-y-4">
-        <div className="w-full">
-          <Label htmlFor="risk-slider" className="font-semibold">Risk Percentage: {riskPercent}%</Label>
-          <p className="text-xs text-muted-foreground">Define your maximum risk for the trade signal calculation.</p>
-          <Slider
-            id="risk-slider"
-            min={0.25}
-            max={5}
-            step={0.25}
-            value={[riskPercent]}
-            onValueChange={(value) => setRiskPercent(value[0])}
-            className="w-full mt-2"
-            disabled={isAnalyzing}
-          />
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="risk-slider" className="font-semibold">Risk Percentage: {riskPercent}%</Label>
+              <p className="text-xs text-muted-foreground">Define your max risk for the trade.</p>
+              <Slider
+                id="risk-slider"
+                min={0.25}
+                max={5}
+                step={0.25}
+                value={[riskPercent]}
+                onValueChange={(value) => setRiskPercent(value[0])}
+                className="w-full mt-2"
+                disabled={isAnalyzing}
+              />
+            </div>
+            <div>
+                <Label htmlFor="timeframe-select" className="font-semibold">Analysis Timeframe</Label>
+                <p className="text-xs text-muted-foreground">Select the primary chart timeframe.</p>
+                <Select value={timeframe} onValueChange={setTimeframe} disabled={isAnalyzing}>
+                    <SelectTrigger id="timeframe-select" className="w-full mt-2">
+                        <SelectValue placeholder="Select timeframe" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {timeframes.map(tf => (
+                             <SelectItem key={tf.value} value={tf.value}>{tf.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
         </div>
         <Button onClick={handleGenerateRecommendation} disabled={isAnalyzing} className="w-full">
             {isAnalyzing ? (

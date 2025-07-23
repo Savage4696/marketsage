@@ -74,6 +74,7 @@ export type GenerateCombinedAnalysisOutput = {
 export type GenerateTradeRecommendationInput = {
   symbol: string;
   riskPercent: number;
+  timeframe: string;
 };
 export type TradeRecommendation = {
   signal: 'BUY' | 'SELL' | 'HOLD' | 'ERROR';

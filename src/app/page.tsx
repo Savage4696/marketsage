@@ -11,6 +11,7 @@ import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
 import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
+import { generateCombinedAnalysis } from '@/ai/flows/generate-combined-analysis';
 import type { GenerateMarketInsightsOutput, NewsArticle } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 
@@ -66,6 +67,27 @@ export default function DashboardPage() {
     }
   };
 
+  const handleArticlesFetched = React.useCallback(async (articles: NewsArticle[]) => {
+    setFetchedArticles(articles);
+    if (articles.length > 0) {
+      setIsGenerating(true);
+      setInsights(null);
+      try {
+        const articlePayload = articles.map(a => ({ title: a.title, description: a.description }));
+        const result = await generateCombinedAnalysis({ symbol: chartSymbol, articles: articlePayload });
+        setInsights({ marketInsights: result.analysis });
+      } catch (error) {
+        console.error("Error generating combined analysis:", error);
+        toast({
+          variant: "destructive",
+          title: "Error Generating Combined Analysis",
+          description: error instanceof Error ? error.message : "An unexpected error occurred.",
+        });
+      } finally {
+        setIsGenerating(false);
+      }
+    }
+  }, [chartSymbol, toast]);
 
   return (
     <SidebarProvider>
@@ -94,7 +116,7 @@ export default function DashboardPage() {
               <div className="xl:col-span-1">
                 <NewsFeedCard
                   selectedMarkets={selectedMarkets}
-                  onArticlesFetched={setFetchedArticles}
+                  onArticlesFetched={handleArticlesFetched}
                 />
               </div>
             </div>

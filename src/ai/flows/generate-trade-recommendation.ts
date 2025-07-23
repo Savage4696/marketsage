@@ -13,17 +13,17 @@ import { getLatestPrice } from '@/services/finnhub-service';
 // Input schema for the trade recommendation flow
 const GenerateTradeRecommendationInputSchema = z.object({
   symbol: z.string().describe('The market symbol to analyze (e.g., "NASDAQ:AAPL" or "BINANCE:BTCUSDT").'),
-  riskPercent: z.number().min(0.1).max(10).describe('The user-defined risk percentage for the trade (e.g., 1 for 1%).'),
+  riskPercent: z.number().min(0.1).max(10).describe('The user-defined maximum risk percentage for the trade (e.g., 1 for 1%). This is a guide for risk appetite.'),
 });
 
 // Output schema for the trade recommendation
 const TradeRecommendationSchema = z.object({
   signal: z.enum(['BUY', 'SELL', 'HOLD']).describe('The trade signal: BUY, SELL, or HOLD.'),
-  entryPrice: z.number().describe('The suggested entry price for the trade.'),
-  stopLoss: z.number().describe('The calculated stop-loss price to manage risk.'),
-  takeProfit: z.number().describe('The calculated take-profit price for a favorable risk/reward ratio.'),
+  entryPrice: z.number().describe('The suggested entry price for the trade. This could be the current market price or a nearby strategic level.'),
+  stopLoss: z.number().describe('The calculated stop-loss price, placed at a technically sound level to manage risk.'),
+  takeProfit: z.number().describe('The calculated take-profit price, targeting a logical level with a favorable risk/reward ratio.'),
   confidence: z.number().min(0).max(100).describe('A confidence score (0-100) in the recommendation.'),
-  rationale: z.string().describe('A concise explanation of the reasoning behind the trade signal.'),
+  rationale: z.string().describe('A concise explanation of the reasoning behind the trade signal and the chosen price levels.'),
 });
 
 // Define the Genkit tool for fetching the latest price
@@ -47,22 +47,22 @@ const tradeRecommendationPrompt = ai.definePrompt({
   output: { schema: TradeRecommendationSchema },
   prompt: `
     You are an expert-level technical analyst and risk manager for a high-frequency trading firm.
-    Your task is to provide a clear, actionable, and justified trade recommendation for the given symbol.
+    Your task is to provide a clear, actionable, and justified trade recommendation for the given symbol, including optimal entry, stop-loss, and take-profit levels.
 
     **Symbol:** {{{symbol}}}
-    **User's Risk Tolerance:** {{{riskPercent}}}%
+    **User's Maximum Risk Tolerance:** {{{riskPercent}}}% of trade value.
 
-    Follow these steps precisely:
-    1.  **Get Current Price:** Use the \`getCurrentPrice\` tool to get the latest real-time price for {{{symbol}}}. This is your primary reference point.
-    2.  **Analyze Market Context:** Based on the current price, perform a quick technical analysis. Consider momentum, recent volatility, and key support/resistance levels that might be nearby.
-    3.  **Generate Signal:** Based on your analysis, determine the most probable short-term market direction. Issue a clear 'BUY', 'SELL', or 'HOLD' signal. If the market is too uncertain or sideways, choose 'HOLD'.
-    4.  **Calculate Trade Levels (for BUY or SELL signals):**
-        *   **Entry Price:** Set this to the current price you fetched.
-        *   **Stop Loss:** Calculate the stop-loss price. For a 'BUY' signal, it should be {{{riskPercent}}}% below the entry price. For a 'SELL' signal, it should be {{{riskPercent}}}% above the entry price. This is critical for risk management.
-        *   **Take Profit:** Calculate a take-profit level that provides a 2:1 reward-to-risk ratio. For a 'BUY' signal, the distance from entry to take-profit should be twice the distance from entry to stop-loss. For a 'SELL' signal, it should also be twice the distance, but in the downward direction.
+    Follow these steps with expert precision:
+    1.  **Get Current Price:** Use the \`getCurrentPrice\` tool to get the latest real-time price for {{{symbol}}}. This is your primary reference point for analysis.
+    2.  **Analyze Market Structure:** Perform a technical analysis of the current market. Identify key support/resistance levels, recent swing highs/lows, and volatility patterns.
+    3.  **Generate Signal:** Based on your analysis of momentum and structure, determine the most probable short-term market direction. Issue a clear 'BUY', 'SELL', or 'HOLD' signal. If the market is too uncertain or sideways, choose 'HOLD'.
+    4.  **Determine Optimal Trade Levels (for BUY or SELL signals):**
+        *   **Entry Price:** Set this to the current market price you fetched.
+        *   **Stop Loss:** Do not just calculate a simple percentage. Place the stop-loss at a *technically sound level* that invalidates the trade idea. For a 'BUY', this might be just below a recent swing low or key support. For a 'SELL', just above a recent swing high or key resistance. The distance to this level should ideally respect the user's {{{riskPercent}}}% risk tolerance, but prioritize the technically correct placement.
+        *   **Take Profit:** Identify a logical price target for the trade. For a 'BUY', this could be the next major resistance level. For a 'SELL', the next major support level. Aim for at least a 1.5:1 reward-to-risk ratio, but adjust based on the market structure.
     5.  **Calculate for HOLD signal:** If the signal is 'HOLD', set entryPrice, stopLoss, and takeProfit to 0.
     6.  **Confidence Score:** Provide a confidence score from 0-100 on your recommendation's likelihood of success.
-    7.  **Rationale:** Provide a brief, sharp rationale for your decision. Mention the key factors (e.g., "strong bullish momentum," "breaking key resistance," "RSI indicates overbought").
+    7.  **Rationale:** Provide a brief, sharp rationale for your decision. Justify *why* you chose your specific entry, stop-loss, and take-profit levels based on your technical analysis (e.g., "Stop-loss placed below the recent support at $180 to protect against a minor pullback.").
 
     Your response must be in the required JSON format.
   `,

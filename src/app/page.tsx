@@ -10,6 +10,7 @@ import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
+import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
 import type { GenerateMarketInsightsOutput, NewsArticle } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 
@@ -47,6 +48,25 @@ export default function DashboardPage() {
     }
   }, [selectedMarkets, toast]);
 
+  const handleChartImageAnalysis = async (imageDataUri: string, prompt?: string) => {
+    setIsGenerating(true);
+    setInsights(null);
+    try {
+      const result = await analyzeChartImage({ imageDataUri, prompt });
+      setInsights({ marketInsights: result.analysis });
+    } catch (error) {
+      console.error("Error analyzing chart image:", error);
+      toast({
+        variant: "destructive",
+        title: "Error Analyzing Image",
+        description: error instanceof Error ? error.message : "An unexpected error occurred. Please try again later.",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background">
@@ -61,7 +81,11 @@ export default function DashboardPage() {
           <main className="p-4 sm:p-6 lg:p-8 space-y-6">
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               <div className="xl:col-span-2 space-y-6">
-                <MarketInsightsCard insights={insights?.marketInsights} isLoading={isGenerating} />
+                <MarketInsightsCard
+                  insights={insights?.marketInsights}
+                  isLoading={isGenerating}
+                  onAnalyzeChart={handleChartImageAnalysis}
+                />
                 <MarketSandboxChart
                   symbol={chartSymbol}
                   onSymbolChange={setChartSymbol}

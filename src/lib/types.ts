@@ -84,3 +84,12 @@ export type TradeRecommendation = {
   confidence: number;
   rationale: string;
 };
+
+// Types for analyze-chart-image.ts
+export type AnalyzeChartImageInput = {
+  imageDataUri: string;
+  prompt?: string;
+};
+export type AnalyzeChartImageOutput = {
+  analysis: string;
+};

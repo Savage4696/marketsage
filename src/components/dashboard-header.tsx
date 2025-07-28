@@ -9,29 +9,21 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuPortal,
-  DropdownMenuSubContent
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Bell, Search, Moon, Sun, Monitor, User, LifeBuoy, LogOut } from 'lucide-react';
+import { Bell, Search, User, LifeBuoy, LogOut, Settings as SettingsIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { useTheme } from 'next-themes';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+import { SettingsDialog } from '@/components/settings-dialog';
 
 export function DashboardHeader() {
-  const { setTheme } = useTheme();
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
-  const [isProfileOpen, setIsProfileOpen] = React.useState(false);
+  const [settingsTab, setSettingsTab] = React.useState('profile');
+
+  const openSettings = (tab: string) => {
+    setSettingsTab(tab);
+    setIsSettingsOpen(true);
+  }
 
   return (
     <>
@@ -64,78 +56,35 @@ export function DashboardHeader() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => setIsProfileOpen(true)}>
-                <User className="mr-2" />
+              <DropdownMenuItem onSelect={() => openSettings('profile')}>
+                <User className="mr-2 h-4 w-4" />
                 Profile
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setIsSettingsOpen(true)}>
-                <Sun className="mr-2 dark:hidden" />
-                <Moon className="mr-2 hidden dark:block" />
+              <DropdownMenuItem onSelect={() => openSettings('appearance')}>
+                 <SettingsIcon className="mr-2 h-4 w-4" />
                 Settings
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <a href="mailto:support@example.com" className="flex items-center w-full">
-                    <LifeBuoy className="mr-2" />
+                    <LifeBuoy className="mr-2 h-4 w-4" />
                     Support
                 </a>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
-                <LogOut className="mr-2" />
+                <LogOut className="mr-2 h-4 w-4" />
                 Logout
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </header>
-
-      {/* Settings Dialog */}
-      <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-          <DialogContent>
-              <DialogHeader>
-                  <DialogTitle>Settings</DialogTitle>
-                  <DialogDescription>Manage your application settings.</DialogDescription>
-              </DialogHeader>
-              <div className="py-4">
-                  <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                          <Button variant="outline" className="w-full justify-between">
-                              Theme
-                              <span>
-                                  <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                                  <Moon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                                  <span className="sr-only">Toggle theme</span>
-                              </span>
-                          </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => setTheme('light')}>
-                              <Sun className="mr-2" /> Light
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setTheme('dark')}>
-                              <Moon className="mr-2" /> Dark
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setTheme('system')}>
-                              <Monitor className="mr-2" /> System
-                          </DropdownMenuItem>
-                      </DropdownMenuContent>
-                  </DropdownMenu>
-              </div>
-          </DialogContent>
-      </Dialog>
       
-      {/* Profile Dialog */}
-      <Dialog open={isProfileOpen} onOpenChange={setIsProfileOpen}>
-          <DialogContent>
-              <DialogHeader>
-                  <DialogTitle>User Profile</DialogTitle>
-                  <DialogDescription>This is a placeholder for the user profile page.</DialogDescription>
-              </DialogHeader>
-              <div className="py-4 text-center">
-                  <p>Profile details would go here.</p>
-              </div>
-          </DialogContent>
-      </Dialog>
+      <SettingsDialog 
+        open={isSettingsOpen} 
+        onOpenChange={setIsSettingsOpen}
+        defaultTab={settingsTab}
+      />
     </>
   );
 }

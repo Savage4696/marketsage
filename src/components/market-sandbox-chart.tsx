@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, memo, useId } from 'react';
+import { useTheme } from 'next-themes';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,6 +25,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<any>(null);
   const chartId = `tradingview_widget_${useId()}`;
+  const { theme } = useTheme();
 
   useEffect(() => {
     const initializeWidget = () => {
@@ -39,7 +41,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         symbol: symbol,
         interval: timeframe,
         timezone: "Etc/UTC",
-        theme: "light",
+        theme: theme === 'dark' ? 'dark' : 'light',
         style: "1",
         locale: "en",
         enable_publishing: false,
@@ -91,16 +93,21 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
   }, []);
 
   useEffect(() => {
-    if (widgetRef.current && widgetRef.current.chart && typeof widgetRef.current.chart === 'function') {
-        widgetRef.current.chart().setSymbol(symbol, () => {});
+    if (widgetRef.current && widgetRef.current.setSymbol) {
+      widgetRef.current.setSymbol(symbol, timeframe, () => {});
     }
-  }, [symbol]);
+  }, [symbol, timeframe]);
 
   useEffect(() => {
-      if (widgetRef.current && widgetRef.current.chart && typeof widgetRef.current.chart === 'function') {
-          widgetRef.current.chart().setResolution(timeframe, () => {});
+      if (widgetRef.current && widgetRef.current.options && widgetRef.current.reload) {
+          widgetRef.current.options.theme = theme === 'dark' ? 'dark' : 'light';
+          const chart = widgetRef.current.chart();
+          if(chart && chart.setTheme) {
+            chart.setTheme(theme === 'dark' ? 'Dark' : 'Light');
+          }
       }
-  }, [timeframe]);
+  }, [theme]);
+
 
   return (
       <div id={chartId} ref={containerRef} className="h-full w-full" />

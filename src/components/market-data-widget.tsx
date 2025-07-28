@@ -1,26 +1,31 @@
 'use client';
 
 import * as React from 'react';
+import { useTheme } from 'next-themes';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 // Memoized TradingView widget to prevent re-renders and script duplication
 const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOverviewWidget() {
   const container = React.useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
 
   React.useEffect(() => {
     // Ensure the script is not appended multiple times by clearing the container first
-    if (!container.current || document.getElementById('tradingview-market-overview-script')) {
-      return;
-    }
+    if (!container.current) return;
+    
+    // Clear previous widget
     container.current.innerHTML = "";
 
+    const scriptId = `tradingview-market-overview-script-${Date.now()}`;
+    if(document.getElementById(scriptId)) return;
+
     const script = document.createElement("script");
-    script.id = "tradingview-market-overview-script"
+    script.id = scriptId;
     script.src = "https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js";
     script.type = "text/javascript";
     script.async = true;
     script.innerHTML = JSON.stringify({
-      "colorTheme": "light",
+      "colorTheme": theme === 'dark' ? 'dark' : 'light',
       "dateRange": "12M",
       "locale": "en",
       "largeChartUrl": "",
@@ -101,7 +106,14 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
 
     container.current.appendChild(script);
 
-  }, []); // Empty dependency array ensures this runs only once on mount
+    return () => {
+      const scriptElement = document.getElementById(scriptId);
+      if (scriptElement) {
+        scriptElement.remove();
+      }
+    }
+
+  }, [theme]); // Rerun when theme changes
 
   return (
     <div className="tradingview-widget-container h-full w-full">

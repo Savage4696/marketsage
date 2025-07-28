@@ -39,7 +39,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         symbol: symbol,
         interval: timeframe,
         timezone: "Etc/UTC",
-        theme: "dark",
+        theme: "light",
         style: "1",
         locale: "en",
         enable_publishing: false,
@@ -153,7 +153,7 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
     
     if (recommendation.signal === 'ERROR') {
         return (
-            <div className="text-center text-red-500">
+            <div className="text-center text-destructive">
                 <p className="font-bold">Analysis Failed</p>
                 <p className="text-sm">{recommendation.rationale}</p>
             </div>

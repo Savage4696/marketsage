@@ -152,7 +152,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                   <DialogTrigger asChild key={item.id}>
                     <div
                       onClick={() => handleArticleClick(item)}
-                      className="flex items-start gap-4 cursor-pointer hover:bg-accent/50 p-2 rounded-lg transition-colors"
+                      className="flex items-start gap-4 cursor-pointer hover:bg-muted p-2 rounded-lg transition-colors"
                     >
                       <div className="flex-1">
                         <h3 className="font-semibold text-sm leading-snug">{item.title}</h3>

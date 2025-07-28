@@ -9,12 +9,13 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
 
   React.useEffect(() => {
     // Ensure the script is not appended multiple times by clearing the container first
-    if (!container.current) {
+    if (!container.current || document.getElementById('tradingview-market-overview-script')) {
       return;
     }
     container.current.innerHTML = "";
 
     const script = document.createElement("script");
+    script.id = "tradingview-market-overview-script"
     script.src = "https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js";
     script.type = "text/javascript";
     script.async = true;
@@ -25,15 +26,15 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
       "largeChartUrl": "",
       "isTransparent": true,
       "showFloatingTooltip": false,
-      "plotLineColorGrowing": "hsl(231, 48%, 48%)",
-      "plotLineColorFalling": "hsl(231, 48%, 48%)",
+      "plotLineColorGrowing": "hsl(var(--primary))",
+      "plotLineColorFalling": "hsl(var(--primary))",
       "gridLineColor": "rgba(240, 243, 250, 0)",
-      "scaleFontColor": "hsl(230, 30%, 55%)",
-      "belowLineFillColorGrowing": "hsla(231, 48%, 48%, 0.12)",
-      "belowLineFillColorFalling": "hsla(231, 48%, 48%, 0.12)",
-      "belowLineFillColorGrowingBottom": "hsla(231, 48%, 48%, 0)",
-      "belowLineFillColorFallingBottom": "hsla(231, 48%, 48%, 0)",
-      "symbolActiveColor": "hsla(231, 48%, 48%, 0.12)",
+      "scaleFontColor": "hsl(var(--muted-foreground))",
+      "belowLineFillColorGrowing": "hsla(var(--primary), 0.12)",
+      "belowLineFillColorFalling": "hsla(var(--primary), 0.12)",
+      "belowLineFillColorGrowingBottom": "hsla(var(--primary), 0)",
+      "belowLineFillColorFallingBottom": "hsla(var(--primary), 0)",
+      "symbolActiveColor": "hsla(var(--primary), 0.12)",
       "tabs": [
         {
           "title": "Indices",
@@ -50,20 +51,21 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
         {
           "title": "Futures",
           "symbols": [
-            { "s": "BMFBOVESPA:ISP1!", "d": "S&P 500" },
-            { "s": "BMFBOVESPA:EUR1!", "d": "Euro" },
-            { "s": "CMCMARKETS:GOLD", "d": "Gold" },
-            { "s": "PYTH:WTI3!", "d": "WTI Crude Oil" },
-            { "s": "BMFBOVESPA:CCM1!", "d": "Corn" }
+            { "s": "CME_MINI:ES1!", "d": "S&P 500" },
+            { "s": "CME:E61!", "d": "Euro" },
+            { "s": "COMEX:GC1!", "d": "Gold" },
+            { "s": "NYMEX:CL1!", "d": "Crude Oil" },
+            { "s": "CBOT:ZC1!", "d": "Corn" }
           ],
           "originalTitle": "Futures"
         },
         {
           "title": "Bonds",
           "symbols": [
-            { "s": "EUREX:FGBL1!", "d": "Euro Bund" },
-            { "s": "EUREX:FBTP1!", "d": "Euro BTP" },
-            { "s": "EUREX:FGBM1!", "d": "Euro BOBL" }
+            { "s": "CBOT:ZB1!", "d": "T-Bond" },
+            { "s": "CBOT:ZF1!", "d": "T-Note 5Y" },
+            { "s": "CBOT:ZN1!", "d": "T-Note 10Y" },
+            { "s": "CBOT:ZT1!", "d": "T-Note 2Y" }
           ],
           "originalTitle": "Bonds"
         },

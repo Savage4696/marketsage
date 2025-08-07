@@ -9,13 +9,14 @@ import { MarketSandboxChart } from '@/components/market-sandbox-chart';
 import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
+import { StockHeatmap } from '@/components/stock-heatmap';
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
 import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
 import { generateCombinedAnalysis } from '@/ai/flows/generate-combined-analysis';
 import type { GenerateMarketInsightsOutput, NewsArticle } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
 
-export default function DashboardPage() {
+function DashboardView() {
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
   const [insights, setInsights] = React.useState<GenerateMarketInsightsOutput | null>(null);
   const [isGenerating, setIsGenerating] = React.useState(false);
@@ -90,40 +91,50 @@ export default function DashboardPage() {
   }, [chartSymbol, toast]);
 
   return (
+    <>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-6">
+          <MarketInsightsCard
+            insights={insights?.marketInsights}
+            isLoading={isGenerating}
+            onAnalyzeChart={handleChartImageAnalysis}
+          />
+          <MarketSandboxChart
+            symbol={chartSymbol}
+            onSymbolChange={setChartSymbol}
+          />
+        </div>
+        <div className="xl:col-span-1">
+          <NewsFeedCard
+            selectedMarkets={selectedMarkets}
+            onArticlesFetched={handleArticlesFetched}
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <PortfolioCard />
+        <MarketDataWidget />
+      </div>
+    </>
+  );
+}
+
+
+export default function DashboardPage() {
+  const [activeView, setActiveView] = React.useState('dashboard');
+  
+  return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background">
-        <AppSidebar
-          selectedMarkets={selectedMarkets}
-          onSelectionChange={setSelectedMarkets}
-          onGenerate={handleGenerateInsights}
-          isGenerating={isGenerating}
+        <AppSidebar 
+          activeView={activeView}
+          onViewChange={setActiveView}
         />
         <SidebarInset className="flex-1">
           <DashboardHeader />
           <main className="p-4 sm:p-6 lg:p-8 space-y-6">
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-              <div className="xl:col-span-2 space-y-6">
-                <MarketInsightsCard
-                  insights={insights?.marketInsights}
-                  isLoading={isGenerating}
-                  onAnalyzeChart={handleChartImageAnalysis}
-                />
-                <MarketSandboxChart
-                  symbol={chartSymbol}
-                  onSymbolChange={setChartSymbol}
-                />
-              </div>
-              <div className="xl:col-span-1">
-                <NewsFeedCard
-                  selectedMarkets={selectedMarkets}
-                  onArticlesFetched={handleArticlesFetched}
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <PortfolioCard />
-              <MarketDataWidget />
-            </div>
+            {activeView === 'dashboard' && <DashboardView />}
+            {activeView === 'heatmap' && <StockHeatmap />}
           </main>
         </SidebarInset>
       </div>

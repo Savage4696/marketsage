@@ -8,11 +8,15 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Loader2, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Flame, Loader2, Sparkles } from 'lucide-react';
 
 const marketCategories = [
   { id: 'stocks', label: 'Stocks' },
@@ -22,23 +26,31 @@ const marketCategories = [
 ];
 
 type AppSidebarProps = {
-  selectedMarkets: string[];
-  onSelectionChange: (markets: string[]) => void;
-  onGenerate: () => void;
-  isGenerating: boolean;
+  activeView: string;
+  onViewChange: (view: string) => void;
+  // These props are now optional as they only apply to the dashboard view
+  selectedMarkets?: string[];
+  onSelectionChange?: (markets: string[]) => void;
+  onGenerate?: () => void;
+  isGenerating?: boolean;
 };
 
 export default function AppSidebar({
+  activeView,
+  onViewChange,
   selectedMarkets,
   onSelectionChange,
   onGenerate,
   isGenerating,
 }: AppSidebarProps) {
+  
   const handleCheckboxChange = (marketId: string, checked: boolean) => {
-    if (checked) {
-      onSelectionChange([...selectedMarkets, marketId]);
-    } else {
-      onSelectionChange(selectedMarkets.filter((id) => id !== marketId));
+    if (onSelectionChange && selectedMarkets) {
+      if (checked) {
+        onSelectionChange([...selectedMarkets, marketId]);
+      } else {
+        onSelectionChange(selectedMarkets.filter((id) => id !== marketId));
+      }
     }
   };
 
@@ -53,36 +65,62 @@ export default function AppSidebar({
         </div>
       </SidebarHeader>
       <SidebarContent>
+        <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onViewChange('dashboard')} isActive={activeView === 'dashboard'} tooltip="Dashboard">
+                    <LayoutDashboard />
+                    <span>Dashboard</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onViewChange('heatmap')} isActive={activeView === 'heatmap'} tooltip="Stock Heatmap">
+                    <Flame />
+                    <span>Heatmap</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+        </SidebarMenu>
+
+        <SidebarSeparator />
+
         <SidebarGroup>
           <SidebarGroupLabel>Markets</SidebarGroupLabel>
           <SidebarGroupContent>
-            <div className="space-y-3">
-              {marketCategories.map((market) => (
-                <div key={market.id} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={market.id}
-                    checked={selectedMarkets.includes(market.id)}
-                    onCheckedChange={(checked) => handleCheckboxChange(market.id, !!checked)}
-                  />
-                  <Label htmlFor={market.id} className="font-normal text-sm">
-                    {market.label}
-                  </Label>
+            {activeView === 'dashboard' ? (
+              <div className="space-y-3">
+                {marketCategories.map((market) => (
+                  <div key={market.id} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={market.id}
+                      checked={selectedMarkets?.includes(market.id)}
+                      onCheckedChange={(checked) => handleCheckboxChange(market.id, !!checked)}
+                      disabled={!onSelectionChange}
+                    />
+                    <Label htmlFor={market.id} className="font-normal text-sm">
+                      {market.label}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            ) : (
+                <div className="text-xs text-muted-foreground px-2 text-center group-data-[collapsible=icon]:hidden">
+                    Market selection only applies to the Dashboard view.
                 </div>
-              ))}
-            </div>
+            )}
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <div className="p-4 group-data-[collapsible=icon]:p-2 mt-auto">
-        <Button onClick={onGenerate} disabled={isGenerating} className="w-full">
-          {isGenerating ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Sparkles className="mr-2 h-4 w-4" />
-          )}
-          <span className="group-data-[collapsible=icon]:hidden">Generate Insights</span>
-        </Button>
-      </div>
+      {activeView === 'dashboard' && onGenerate && (
+        <div className="p-4 group-data-[collapsible=icon]:p-2 mt-auto">
+          <Button onClick={onGenerate} disabled={isGenerating} className="w-full">
+            {isGenerating ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="mr-2 h-4 w-4" />
+            )}
+            <span className="group-data-[collapsible=icon]:hidden">Generate Insights</span>
+          </Button>
+        </div>
+      )}
     </Sidebar>
   );
 }

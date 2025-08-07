@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -15,6 +16,7 @@ import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
 import { generateCombinedAnalysis } from '@/ai/flows/generate-combined-analysis';
 import type { GenerateMarketInsightsOutput, NewsArticle } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
+import { TimelineWidget } from '@/components/timeline-widget';
 
 function DashboardView() {
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
@@ -70,30 +72,15 @@ function DashboardView() {
 
   const handleArticlesFetched = React.useCallback(async (articles: NewsArticle[]) => {
     setFetchedArticles(articles);
-    if (articles.length > 0) {
-      setIsGenerating(true);
-      setInsights(null);
-      try {
-        const articlePayload = articles.map(a => ({ title: a.title, description: a.description }));
-        const result = await generateCombinedAnalysis({ symbol: chartSymbol, articles: articlePayload });
-        setInsights({ marketInsights: result.analysis });
-      } catch (error) {
-        console.error("Error generating combined analysis:", error);
-        toast({
-          variant: "destructive",
-          title: "Error Generating Combined Analysis",
-          description: error instanceof Error ? error.message : "An unexpected error occurred.",
-        });
-      } finally {
-        setIsGenerating(false);
-      }
-    }
-  }, [chartSymbol, toast]);
+    // Automatic combined analysis is disabled for now to favor intentional user actions.
+    // This can be re-enabled if desired.
+  }, []);
+
 
   return (
     <>
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
+        <div className="xl:col-span-3 space-y-6">
           <MarketInsightsCard
             insights={insights?.marketInsights}
             isLoading={isGenerating}
@@ -104,11 +91,12 @@ function DashboardView() {
             onSymbolChange={setChartSymbol}
           />
         </div>
-        <div className="xl:col-span-1">
+        <div className="xl:col-span-2 grid grid-cols-1 gap-6">
           <NewsFeedCard
             selectedMarkets={selectedMarkets}
             onArticlesFetched={handleArticlesFetched}
           />
+          <TimelineWidget />
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

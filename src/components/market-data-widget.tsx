@@ -10,10 +10,9 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
   const { theme } = useTheme();
 
   React.useEffect(() => {
-    // Ensure the script is not appended multiple times by clearing the container first
     if (!container.current) return;
     
-    // Clear previous widget
+    // Clear previous widget to prevent duplicates on theme change
     container.current.innerHTML = "";
 
     const scriptId = `tradingview-market-overview-script-${Date.now()}`;
@@ -31,15 +30,15 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
       "largeChartUrl": "",
       "isTransparent": true,
       "showFloatingTooltip": false,
-      "plotLineColorGrowing": "hsl(var(--primary))",
-      "plotLineColorFalling": "hsl(var(--primary))",
+      "plotLineColorGrowing": "rgba(41, 98, 255, 1)",
+      "plotLineColorFalling": "rgba(41, 98, 255, 1)",
       "gridLineColor": "rgba(240, 243, 250, 0)",
-      "scaleFontColor": "hsl(var(--muted-foreground))",
-      "belowLineFillColorGrowing": "hsla(var(--primary), 0.12)",
-      "belowLineFillColorFalling": "hsla(var(--primary), 0.12)",
-      "belowLineFillColorGrowingBottom": "hsla(var(--primary), 0)",
-      "belowLineFillColorFallingBottom": "hsla(var(--primary), 0)",
-      "symbolActiveColor": "hsla(var(--primary), 0.12)",
+      "scaleFontColor": theme === 'dark' ? "#DBDBDB" : "hsl(var(--muted-foreground))",
+      "belowLineFillColorGrowing": "rgba(41, 98, 255, 0.12)",
+      "belowLineFillColorFalling": "rgba(41, 98, 255, 0.12)",
+      "belowLineFillColorGrowingBottom": "rgba(41, 98, 255, 0)",
+      "belowLineFillColorFallingBottom": "rgba(41, 98, 255, 0)",
+      "symbolActiveColor": "rgba(41, 98, 255, 0.12)",
       "tabs": [
         {
           "title": "Indices",
@@ -54,15 +53,15 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
           "originalTitle": "Indices"
         },
         {
-          "title": "Futures",
-          "symbols": [
-            { "s": "CME_MINI:ES1!", "d": "S&P 500" },
-            { "s": "CME:E61!", "d": "Euro" },
-            { "s": "COMEX:GC1!", "d": "Gold" },
-            { "s": "NYMEX:CL1!", "d": "Crude Oil" },
-            { "s": "CBOT:ZC1!", "d": "Corn" }
-          ],
-          "originalTitle": "Futures"
+            "title": "Futures",
+            "symbols": [
+                { "s": "CME_MINI:ES1!", "d": "S&P 500" },
+                { "s": "CME:E61!", "d": "Euro" },
+                { "s": "COMEX:GC1!", "d": "Gold" },
+                { "s": "NYMEX:CL1!", "d": "Crude Oil" },
+                { "s": "CBOT:ZC1!", "d": "Corn" }
+            ],
+            "originalTitle": "Futures"
         },
         {
           "title": "Bonds",
@@ -85,17 +84,6 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
             { "s": "FX:USDCAD", "d": "USD to CAD" }
           ],
           "originalTitle": "Forex"
-        },
-        {
-          "title": "Crypto",
-          "symbols": [
-            { "s": "BINANCE:BTCUSDT" },
-            { "s": "BITSTAMP:BTCUSD" },
-            { "s": "BINANCE:ETHUSDT" },
-            { "s": "BINANCE:SOLUSDT" },
-            { "s": "BINANCE:XRPUSDT" },
-            { "s": "BINANCE:DOGEUSDT" }
-          ]
         }
       ],
       "width": "100%",

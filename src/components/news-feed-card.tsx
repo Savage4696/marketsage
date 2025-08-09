@@ -94,7 +94,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
 
     const timer = setTimeout(fetchNews, 500);
     return () => clearTimeout(timer);
-  }, [selectedMarkets, onArticlesFetched, toast]);
+  }, [selectedMarkets, toast]);
 
   const handleArticleClick = (article: NewsArticle) => {
     setSelectedArticle(article);

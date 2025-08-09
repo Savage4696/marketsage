@@ -42,9 +42,9 @@ function DashboardView() {
     }
   };
 
-  const handleArticlesFetched = (articles: NewsArticle[]) => {
+  const handleArticlesFetched = React.useCallback((articles: NewsArticle[]) => {
     setFetchedArticles(articles);
-  };
+  }, []);
 
   return (
     <>
@@ -87,6 +87,7 @@ function DashboardView() {
 
 export default function DashboardPage() {
   const [activeView, setActiveView] = React.useState('dashboard');
+  const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
   
   return (
     <SidebarProvider>
@@ -94,6 +95,8 @@ export default function DashboardPage() {
         <AppSidebar 
           activeView={activeView}
           onViewChange={setActiveView}
+          selectedMarkets={selectedMarkets}
+          onSelectionChange={setSelectedMarkets}
         />
         <SidebarInset className="flex-1">
           <DashboardHeader />

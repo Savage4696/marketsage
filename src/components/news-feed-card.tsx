@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from "@/hooks/use-toast";
-import { ArrowUpRight, Bookmark, Rss, Smile, Frown, Meh, Sparkles, TrendingUp, TrendingDown, Minus, AreaChart, Loader2 } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Rss, Smile, Frown, Meh, Sparkles, TrendingUp, TrendingDown, Minus, AreaChart, Loader2, WandSparkles } from 'lucide-react';
 import type { NewsArticle, AnalyzeNewsImpactOutput } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { analyzeNewsImpact } from '@/ai/flows/analyze-news-impact';
@@ -150,7 +150,6 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                       <Skeleton className="h-4 w-4/5" />
                       <Skeleton className="h-3 w-1/3 mt-1" />
                     </div>
-                    <Skeleton className="h-10 w-10 rounded-lg" />
                   </div>
                 ))}
               </div>
@@ -162,12 +161,6 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                       onClick={() => handleArticleClick(item)}
                       className="flex items-start gap-4 cursor-pointer hover:bg-muted p-2 rounded-lg transition-colors"
                     >
-                      <img
-                        src={`https://placehold.co/100x100.png`}
-                        data-ai-hint={item.dataAiHint}
-                        alt={item.title}
-                        className="h-16 w-16 rounded-md object-cover"
-                      />
                       <div className="flex-1">
                         <h3 className="font-semibold text-sm leading-snug">{item.title}</h3>
                         <p className="text-xs text-muted-foreground mt-1">{item.source} &middot; {item.time}</p>

@@ -1,3 +1,4 @@
+
 export type NewsArticle = {
   id: number;
   title: string;
@@ -5,6 +6,7 @@ export type NewsArticle = {
   time: string;
   description: string;
   url: string;
+  dataAiHint?: string;
 };
 
 // Types for get-market-data.ts
@@ -23,11 +25,12 @@ export type GetMarketDataOutput = {
 
 // Types for get-news-feed.ts
 export type GenkitNewsArticle = {
-  title: string;
-  source: string;
-  time: string;
-  description: string;
-  url: string;
+    title: string;
+    source: string;
+    time: string;
+    dataAiHint: string;
+    description: string;
+    url: string;
 };
 export type GetNewsFeedInput = {
   marketCategories: string[];

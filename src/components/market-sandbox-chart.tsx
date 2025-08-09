@@ -22,7 +22,7 @@ import type { TradeRecommendation } from '@/lib/types';
 import { Loader2, WandSparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChange, timeframe }: { symbol: string; onSymbolChange: (symbol: string) => void, timeframe: string }) {
+const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe }: { symbol: string; timeframe: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<any>(null);
   const chartId = `tradingview_widget_${useId()}`;
@@ -34,7 +34,6 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         return;
       }
       
-      // Clean up previous widget if it exists
       if (widgetRef.current) {
         try {
           widgetRef.current.remove();
@@ -43,7 +42,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         }
         widgetRef.current = null;
       }
-      // Also clear the container's inner HTML
+
       if (containerRef.current) {
           containerRef.current.innerHTML = '';
       }
@@ -59,20 +58,11 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         enable_publishing: false,
         allow_symbol_change: true,
         container_id: chartId,
-        hide_side_toolbar: true,
-        details: false,
+        hide_side_toolbar: false,
+        details: true,
         hotlist: false,
         calendar: false,
-        studies: ["RSI", "MACD"],
-        onChartReady: () => {
-          const widget = widgetRef.current;
-          if (!widget) return;
-          
-          // This seems to be a non-standard way to subscribe, it might not work as expected
-          // The official way is through chart().subscribe which we can't access here.
-          // For now, we'll keep it as it was, but this is a potential issue.
-          // widget.subscribe is not a standard function.
-        },
+        studies: ["RSI", "MACD", "MAExp"],
       };
 
       const widget = new (window as any).TradingView.widget(widgetOptions);
@@ -100,7 +90,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, onSymbolChan
         }
       }
     };
-  }, [symbol, timeframe, theme, chartId]); // Re-initialize when symbol, timeframe, or theme changes
+  }, [symbol, timeframe, theme, chartId]); 
 
 
   return (
@@ -125,6 +115,19 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
   const [timeframe, setTimeframe] = useState('D');
   const [recommendation, setRecommendation] = useState<TradeRecommendation | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  useEffect(() => {
+    const tvWidget = (window as any).tradingview_widget;
+    if (tvWidget) {
+        tvWidget.onready(() => {
+            tvWidget.activeChart().onSymbolChanged().subscribe(null, () => {
+                const newSymbol = tvWidget.activeChart().symbol();
+                onSymbolChange(newSymbol);
+            });
+        });
+    }
+  }, [onSymbolChange]);
+
 
   const handleGenerateRecommendation = async () => {
     setIsAnalyzing(true);
@@ -154,7 +157,7 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
     
     if (recommendation.signal === 'ERROR') {
         return (
-            <div className="text-center text-destructive">
+            <div className="text-center text-destructive p-4 border border-destructive/50 rounded-lg">
                 <p className="font-bold">Analysis Failed</p>
                 <p className="text-sm">{recommendation.rationale}</p>
             </div>
@@ -163,7 +166,7 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
 
     if (recommendation.signal === 'HOLD') {
         return (
-            <div className="text-center text-muted-foreground">
+            <div className="text-center text-muted-foreground p-4 border rounded-lg">
                 <p className="font-bold text-lg">HOLD</p>
                 <p className="text-sm">{recommendation.rationale}</p>
             </div>
@@ -172,7 +175,7 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
 
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
             <div className="md:col-span-1 flex flex-col items-center justify-center space-y-2">
                 <h3 className="text-sm font-semibold text-muted-foreground">Signal</h3>
                 <Badge className={cn("text-2xl font-bold px-6 py-2", isBuy ? "bg-green-500 hover:bg-green-600" : isSell ? "bg-red-500 hover:bg-red-600" : "bg-gray-500 hover:bg-gray-600")}>
@@ -214,8 +217,8 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
           <CardTitle>Market Sandbox</CardTitle>
           <CardDescription>Live market chart. Change symbol by typing in the top-left corner of the chart.</CardDescription>
       </CardHeader>
-      <CardContent className="h-[400px] p-0">
-        <TradingViewWidget symbol={symbol} onSymbolChange={onSymbolChange} timeframe={timeframe}/>
+      <CardContent className="h-[500px] p-0">
+        <TradingViewWidget symbol={symbol} timeframe={timeframe}/>
       </CardContent>
       <CardFooter className="flex-col items-start pt-6 space-y-4">
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -258,7 +261,7 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
         </Button>
         <div className="w-full pt-4">
             {isAnalyzing && (
-                <div className="space-y-4">
+                <div className="space-y-4 p-4 border rounded-lg">
                     <Skeleton className="h-8 w-1/3 mx-auto" />
                     <div className="grid grid-cols-3 gap-4">
                         <Skeleton className="h-10 w-full" />

@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -9,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from "@/hooks/use-toast";
-import { ArrowUpRight, Bookmark, Rss, Smile, Frown, Meh, Sparkles, TrendingUp, TrendingDown, Minus, AreaChart } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Rss, Smile, Frown, Meh, Sparkles, TrendingUp, TrendingDown, Minus, AreaChart, Loader2 } from 'lucide-react';
 import type { NewsArticle, AnalyzeNewsImpactOutput } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { analyzeNewsImpact } from '@/ai/flows/analyze-news-impact';
@@ -22,19 +23,19 @@ type NewsFeedCardProps = {
 };
 
 const SentimentIcon = ({ sentiment }: { sentiment: 'positive' | 'negative' | 'neutral' | undefined }) => {
-  if (sentiment === 'positive') return <Smile className="h-4 w-4 mr-2 text-green-500" />;
-  if (sentiment === 'negative') return <Frown className="h-4 w-4 mr-2 text-red-500" />;
-  if (sentiment === 'neutral') return <Meh className="h-4 w-4 mr-2 text-gray-500" />;
+  if (sentiment === 'positive') return <Smile className="h-5 w-5 text-green-500" />;
+  if (sentiment === 'negative') return <Frown className="h-5 w-5 text-red-500" />;
+  if (sentiment === 'neutral') return <Meh className="h-5 w-5 text-gray-500" />;
   return null;
 }
 
 const TrendIcon = ({ trend }: { trend: 'uptrend' | 'downtrend' | 'sideways' | 'consolidation' | 'volatile' | undefined }) => {
   switch (trend) {
-    case 'uptrend': return <TrendingUp className="h-4 w-4 mr-2 text-green-500" />;
-    case 'downtrend': return <TrendingDown className="h-4 w-4 mr-2 text-red-500" />;
-    case 'sideways': return <Minus className="h-4 w-4 mr-2 text-gray-500" />;
-    case 'consolidation': return <AreaChart className="h-4 w-4 mr-2 text-blue-500" />;
-    case 'volatile': return <TrendingUp className="h-4 w-4 mr-2 text-orange-500" />; // Or a different icon
+    case 'uptrend': return <TrendingUp className="h-5 w-5 text-green-500" />;
+    case 'downtrend': return <TrendingDown className="h-5 w-5 text-red-500" />;
+    case 'sideways': return <Minus className="h-5 w-5 text-gray-500" />;
+    case 'consolidation': return <AreaChart className="h-5 w-5 text-blue-500" />;
+    case 'volatile': return <TrendingUp className="h-5 w-5 text-orange-500" />; // Or a different icon
     default: return null;
   }
 };
@@ -69,6 +70,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
               time: formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true }),
               description: article.description || 'No description available.',
               url: article.url,
+              dataAiHint: selectedMarkets[0] || 'business',
             }));
             setArticles(formattedArticles);
             onArticlesFetched(formattedArticles);
@@ -90,17 +92,23 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
       }
     };
 
-    fetchNews();
+    const timer = setTimeout(fetchNews, 500);
+    return () => clearTimeout(timer);
   }, [selectedMarkets, onArticlesFetched, toast]);
 
-  const handleArticleClick = async (article: NewsArticle) => {
+  const handleArticleClick = (article: NewsArticle) => {
     setSelectedArticle(article);
-    setAnalysis(null);
+    setAnalysis(null); // Reset previous analysis
+  };
+
+  const handleAnalyzeClick = async () => {
+    if (!selectedArticle) return;
     setIsAnalyzing(true);
+    setAnalysis(null);
     try {
       const result = await analyzeNewsImpact({
-        title: article.title,
-        content: article.description,
+        title: selectedArticle.title,
+        content: selectedArticle.description,
         marketCategories: selectedMarkets,
       });
       setAnalysis(result);
@@ -114,7 +122,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
     } finally {
       setIsAnalyzing(false);
     }
-  };
+  }
 
   const toggleSave = (e: React.MouseEvent, id: number) => {
     e.stopPropagation(); // Prevent dialog from opening
@@ -132,17 +140,17 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
           <CardDescription>AI-curated news from top financial sources.</CardDescription>
         </CardHeader>
         <CardContent className="flex-grow p-0">
-          <ScrollArea className="h-[500px] px-6">
+          <ScrollArea className="h-[calc(100vh-18rem)] px-6">
             {isLoading ? (
-               <div className="space-y-4">
-                {[...Array(5)].map((_, i) => (
+               <div className="space-y-4 pt-2">
+                {[...Array(7)].map((_, i) => (
                   <div key={i} className="flex items-start gap-4 p-2">
                     <div className="flex-1 space-y-2">
                       <Skeleton className="h-4 w-full" />
                       <Skeleton className="h-4 w-4/5" />
                       <Skeleton className="h-3 w-1/3 mt-1" />
                     </div>
-                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <Skeleton className="h-10 w-10 rounded-lg" />
                   </div>
                 ))}
               </div>
@@ -154,6 +162,12 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                       onClick={() => handleArticleClick(item)}
                       className="flex items-start gap-4 cursor-pointer hover:bg-muted p-2 rounded-lg transition-colors"
                     >
+                      <img
+                        src={`https://placehold.co/100x100.png`}
+                        data-ai-hint={item.dataAiHint}
+                        alt={item.title}
+                        className="h-16 w-16 rounded-md object-cover"
+                      />
                       <div className="flex-1">
                         <h3 className="font-semibold text-sm leading-snug">{item.title}</h3>
                         <p className="text-xs text-muted-foreground mt-1">{item.source} &middot; {item.time}</p>
@@ -161,7 +175,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="shrink-0"
+                        className="shrink-0 self-start"
                         onClick={(e) => toggleSave(e, item.id)}
                       >
                         <Bookmark className={cn('h-5 w-5 transition-colors', saved.includes(item.id) ? 'fill-accent text-accent' : 'text-muted-foreground')} />
@@ -192,13 +206,19 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
               <p className="text-sm text-foreground/80">{selectedArticle.description}</p>
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-xl">
+                  <CardTitle className="flex items-center gap-2 text-lg">
                     <Sparkles className="h-5 w-5 text-accent" />
                     AI Impact Analysis
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {isAnalyzing ? (
+                  {!analysis && !isAnalyzing && (
+                    <Button onClick={handleAnalyzeClick} className="w-full">
+                       <WandSparkles className="mr-2 h-4 w-4"/>
+                       Analyze News Impact
+                    </Button>
+                  )}
+                  {isAnalyzing && (
                     <div className="space-y-4">
                       <Skeleton className="h-6 w-1/4 rounded-md" />
                       <Skeleton className="h-4 w-full" />
@@ -209,7 +229,8 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                         <Skeleton className="h-10 w-full" />
                       </div>
                     </div>
-                  ) : analysis ? (
+                  )}
+                  {analysis && (
                     <div className="space-y-4">
                         <div>
                             <h4 className="font-semibold text-sm mb-2">Confidence Rate</h4>
@@ -221,7 +242,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                         <div className="grid grid-cols-3 gap-4">
                             <div>
                                 <h4 className="font-semibold text-sm mb-2">Sentiment</h4>
-                                <Badge variant="outline" className="text-base capitalize">
+                                <Badge variant="outline" className="text-base capitalize flex items-center gap-2">
                                 <SentimentIcon sentiment={analysis.sentiment} />
                                 {analysis.sentiment}
                                 </Badge>
@@ -238,7 +259,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                             </div>
                             <div>
                                 <h4 className="font-semibold text-sm mb-2">Trend</h4>
-                                <Badge variant="outline" className="text-base capitalize">
+                                <Badge variant="outline" className="text-base capitalize flex items-center gap-2">
                                     <TrendIcon trend={analysis.trend} />
                                     {analysis.trend}
                                 </Badge>
@@ -249,8 +270,6 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                         <p className="text-sm text-muted-foreground">{analysis.impactAnalysis}</p>
                       </div>
                     </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">No analysis is available for this article.</p>
                   )}
                 </CardContent>
               </Card>

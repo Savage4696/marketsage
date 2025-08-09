@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -48,7 +49,7 @@ export function DashboardHeader() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src="https://placehold.co/40x40" alt="@user" />
+                  <AvatarImage data-ai-hint="person avatar" src="https://placehold.co/40x40" alt="@user" />
                   <AvatarFallback>U</AvatarFallback>
                 </Avatar>
               </Button>

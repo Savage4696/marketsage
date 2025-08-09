@@ -11,53 +11,25 @@ import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
 import { StockHeatmap } from '@/components/stock-heatmap';
-import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
+import { TechnicalAnalysisWidget } from '@/components/technical-analysis-widget';
 import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
-import { generateCombinedAnalysis } from '@/ai/flows/generate-combined-analysis';
-import type { GenerateMarketInsightsOutput, NewsArticle } from '@/lib/types';
+import type { AnalyzeChartImageOutput, NewsArticle } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
-import { TimelineWidget } from '@/components/timeline-widget';
 
 function DashboardView() {
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
-  const [insights, setInsights] = React.useState<GenerateMarketInsightsOutput | null>(null);
+  const [insights, setInsights] = React.useState<AnalyzeChartImageOutput | null>(null);
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
   const [fetchedArticles, setFetchedArticles] = React.useState<NewsArticle[]>([]);
   const { toast } = useToast();
-
-  const handleGenerateInsights = React.useCallback(async () => {
-    if (selectedMarkets.length === 0) {
-      toast({
-        variant: "destructive",
-        title: "No Markets Selected",
-        description: "Please select at least one market to generate insights.",
-      });
-      return;
-    }
-    setIsGenerating(true);
-    setInsights(null);
-    try {
-      const result = await generateMarketInsights({ marketCategories: selectedMarkets });
-      setInsights(result);
-    } catch (error) {
-      console.error("Error generating market insights:", error);
-      toast({
-        variant: "destructive",
-        title: "Error Generating Insights",
-        description: error instanceof Error ? error.message : "An unexpected error occurred. Please try again later.",
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  }, [selectedMarkets, toast]);
 
   const handleChartImageAnalysis = async (imageDataUri: string, prompt?: string) => {
     setIsGenerating(true);
     setInsights(null);
     try {
       const result = await analyzeChartImage({ imageDataUri, prompt });
-      setInsights({ marketInsights: result.analysis });
+      setInsights({ analysis: result.analysis });
     } catch (error) {
       console.error("Error analyzing chart image:", error);
       toast({
@@ -70,36 +42,41 @@ function DashboardView() {
     }
   };
 
-  const handleArticlesFetched = React.useCallback(async (articles: NewsArticle[]) => {
+  const handleArticlesFetched = (articles: NewsArticle[]) => {
     setFetchedArticles(articles);
-    // Automatic combined analysis is disabled for now to favor intentional user actions.
-    // This can be re-enabled if desired.
-  }, []);
-
+  };
 
   return (
     <>
-      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
-        <div className="xl:col-span-3 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
           <MarketInsightsCard
-            insights={insights?.marketInsights}
+            insights={insights?.analysis}
             isLoading={isGenerating}
+            onGenerateInsights={() => { /* Placeholder for future central button */ }}
+            selectedMarkets={selectedMarkets}
             onAnalyzeChart={handleChartImageAnalysis}
           />
+        </div>
+        <div className="lg:col-span-1 space-y-6">
+           <NewsFeedCard
+            selectedMarkets={selectedMarkets}
+            onArticlesFetched={handleArticlesFetched}
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
+        <div className="lg:col-span-3 space-y-6">
           <MarketSandboxChart
             symbol={chartSymbol}
             onSymbolChange={setChartSymbol}
           />
         </div>
-        <div className="xl:col-span-2 grid grid-cols-1 gap-6">
-          <NewsFeedCard
-            selectedMarkets={selectedMarkets}
-            onArticlesFetched={handleArticlesFetched}
-          />
-          <TimelineWidget />
+        <div className="lg:col-span-2 space-y-6">
+          <TechnicalAnalysisWidget symbol={chartSymbol}/>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
         <PortfolioCard />
         <MarketDataWidget />
       </div>

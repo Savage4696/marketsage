@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -13,10 +14,9 @@ import {
   SidebarMenuButton,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { LayoutDashboard, Flame, Loader2, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Flame, Sparkles, Database, Settings } from 'lucide-react';
 
 const marketCategories = [
   { id: 'stocks', label: 'Stocks' },
@@ -28,11 +28,8 @@ const marketCategories = [
 type AppSidebarProps = {
   activeView: string;
   onViewChange: (view: string) => void;
-  // These props are now optional as they only apply to the dashboard view
   selectedMarkets?: string[];
   onSelectionChange?: (markets: string[]) => void;
-  onGenerate?: () => void;
-  isGenerating?: boolean;
 };
 
 export default function AppSidebar({
@@ -40,8 +37,6 @@ export default function AppSidebar({
   onViewChange,
   selectedMarkets,
   onSelectionChange,
-  onGenerate,
-  isGenerating,
 }: AppSidebarProps) {
   
   const handleCheckboxChange = (marketId: string, checked: boolean) => {
@@ -78,6 +73,12 @@ export default function AppSidebar({
                     <span>Heatmap</span>
                 </SidebarMenuButton>
             </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onViewChange('data')} isActive={activeView === 'data'} tooltip="Market Data">
+                    <Database />
+                    <span>Data</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
         </SidebarMenu>
 
         <SidebarSeparator />
@@ -109,18 +110,16 @@ export default function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      {activeView === 'dashboard' && onGenerate && (
-        <div className="p-4 group-data-[collapsible=icon]:p-2 mt-auto">
-          <Button onClick={onGenerate} disabled={isGenerating} className="w-full">
-            {isGenerating ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-4 w-4" />
-            )}
-            <span className="group-data-[collapsible=icon]:hidden">Generate Insights</span>
-          </Button>
+      <div className="p-4 group-data-[collapsible=icon]:p-2 mt-auto">
+          <SidebarMenu>
+               <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onViewChange('settings')} isActive={activeView === 'settings'} tooltip="Settings">
+                    <Settings />
+                    <span>Settings</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </div>
-      )}
     </Sidebar>
   );
 }

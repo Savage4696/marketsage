@@ -34,7 +34,7 @@ import { useToast } from '@/hooks/use-toast';
 import { marked } from 'marked';
 
 
-const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe }: { symbol: string; timeframe: string }) {
+const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, onSymbolChange }: { symbol: string; timeframe: string, onSymbolChange: (newSymbol: string) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<any>(null);
   const chartId = `tradingview_widget_${useId()}`;
@@ -79,6 +79,12 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe }:
 
           const widget = new (window as any).TradingView.widget(widgetOptions);
           widgetRef.current = widget;
+
+          widget.onChartReady(() => {
+            widget.subscribe('symbol_change', (newSymbolData: any) => {
+              onSymbolChange(newSymbolData.ticker);
+            });
+          });
       }
     };
 
@@ -96,7 +102,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe }:
         initializeWidget();
     }
 
-  }, [symbol, timeframe, theme, chartId]); 
+  }, [symbol, timeframe, theme, chartId, onSymbolChange]); 
 
 
   return (
@@ -117,6 +123,7 @@ const timeframes = [
 
 
 export function MarketSandboxChart({ symbol }: { symbol: string; }) {
+  const [currentSymbol, setCurrentSymbol] = useState(symbol);
   const [riskPercent, setRiskPercent] = useState(1);
   const [timeframe, setTimeframe] = useState('D');
   const [recommendation, setRecommendation] = useState<TradeRecommendation | null>(null);
@@ -128,12 +135,15 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
   const [report, setReport] = useState<string | null>(null);
 
+  useEffect(() => {
+    setCurrentSymbol(symbol);
+  }, [symbol]);
 
   const handleGenerateRecommendation = async () => {
     setIsAnalyzing(true);
     setRecommendation(null);
     try {
-      const result = await generateTradeRecommendation({ symbol, riskPercent, timeframe });
+      const result = await generateTradeRecommendation({ symbol: currentSymbol, riskPercent, timeframe });
       setRecommendation(result);
     } catch (error) {
       console.error("Failed to generate trade recommendation:", error);
@@ -160,7 +170,7 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
     setIsGeneratingReport(true);
     setReport(null);
     try {
-        const result = await generateFinancialReport({ symbol });
+        const result = await generateFinancialReport({ symbol: currentSymbol });
         const htmlContent = await marked.parse(result.report);
         setReport(htmlContent);
     } catch (error) {
@@ -241,11 +251,11 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
       <Card>
         <CardHeader>
             <CardTitle>Market Sandbox</CardTitle>
-            <CardDescription>Live market chart. Change symbol by typing in the top-left corner of the chart.</CardDescription>
+            <CardDescription>Live market chart for <span className="font-bold text-primary">{currentSymbol}</span>. Change symbol in the top-left of the chart.</CardDescription>
         </CardHeader>
         <CardContent className="h-[500px] p-0">
-          <div key={theme} className="h-full w-full">
-            <TradingViewWidget symbol={symbol} timeframe={timeframe}/>
+          <div key={`${theme}-${currentSymbol}`} className="h-full w-full">
+            <TradingViewWidget symbol={currentSymbol} timeframe={timeframe} onSymbolChange={setCurrentSymbol}/>
           </div>
         </CardContent>
         <CardFooter className="flex-col items-start pt-6 space-y-4">
@@ -290,7 +300,11 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
             </Button>
             <DialogTrigger asChild>
                 <Button onClick={handleGenerateReport} disabled={isAnalyzing || isGeneratingReport} className="w-full" variant="outline">
-                    <FileText className="mr-2 h-4 w-4" />
+                    {isGeneratingReport ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                        <FileText className="mr-2 h-4 w-4" />
+                    )}
                     Deep Dive
                 </Button>
             </DialogTrigger>
@@ -314,7 +328,7 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
       </Card>
       <DialogContent className="sm:max-w-3xl h-[90vh]">
         <DialogHeader>
-            <DialogTitle>Deep Dive: {symbol}</DialogTitle>
+            <DialogTitle>Deep Dive: {currentSymbol}</DialogTitle>
             <DialogDescription>A comprehensive AI-generated financial report.</DialogDescription>
         </DialogHeader>
         <div className="h-full overflow-y-auto pr-4">

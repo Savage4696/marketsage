@@ -10,7 +10,8 @@ async function fetchFromAlphaVantage(params: Record<string, string>): Promise<an
 
     if (!apiKey || apiKey === '') {
         console.warn('Alpha Vantage API key is not configured. Please add ALPHA_VANTAGE_API_KEY to your .env file.');
-        throw new Error('Alpha Vantage API key not configured.');
+        // Return mock data if no key is present to avoid breaking the demo experience.
+        return getMockData(params.function || '');
     }
     
     // The free tier has a limit of 25 requests per day. Return mock data if key is 'demo'.
@@ -34,10 +35,11 @@ async function fetchFromAlphaVantage(params: Record<string, string>): Promise<an
 
         const data = await response.json();
         
+        // This indicates a rate limit or invalid key message from the API.
         if (data.Information || data.Note) {
             const message = data.Information || data.Note;
             console.warn('Alpha Vantage API rate limit likely reached:', message);
-            throw new Error('Could not fetch data from Alpha Vantage. API usage limit may have been reached.');
+            throw new Error('Could not fetch data from Alpha Vantage. Your API usage limit may have been reached or the key is invalid.');
         }
 
         if (Object.keys(data).length === 0) {
@@ -75,7 +77,7 @@ export async function getRealCPI(): Promise<EconomicData> {
     return fetchFromAlphaVantage({ function: 'CPI', interval: 'semiannual' });
 }
 
-// Provides mock data for development when the API key is set to 'demo'
+// Provides mock data for development when the API key is set to 'demo' or not provided.
 function getMockData(functionName: string) {
     if (functionName === 'OVERVIEW') return mockOverview;
     if (functionName === 'EARNINGS') return mockEarnings;
@@ -85,39 +87,76 @@ function getMockData(functionName: string) {
     return {};
 }
 
-const mockOverview = {
+const mockOverview: CompanyOverview = {
     "Symbol": "IBM",
     "AssetType": "Common Stock",
-    "Name": "International Business Machines Corporation",
+    "Name": "International Business Machines Corp",
     "Description": "International Business Machines Corporation (IBM) is an American multinational technology company headquartered in Armonk, New York, with operations in over 170 countries.",
-    "MarketCapitalization": "170B",
-    "PERatio": "20.5",
-    "EPS": "8.50",
-    "ProfitMargin": "0.10",
-    "QuarterlyRevenueGrowthYOY": "0.03",
+    "CIK": "51143",
+    "Exchange": "NYSE",
+    "Currency": "USD",
+    "Country": "USA",
+    "Sector": "TECHNOLOGY",
+    "Industry": "COMPUTER & OFFICE EQUIPMENT",
+    "Address": "1 NEW ORCHARD ROAD, ARMONK, NY, 10504",
+    "FiscalYearEnd": "December",
+    "LatestQuarter": "2024-03-31",
+    "MarketCapitalization": "158650149000",
+    "EBITDA": "14028000000",
+    "PERatio": "19.54",
+    "PEGRatio": "1.348",
+    "BookValue": "24.24",
+    "DividendPerShare": "6.61",
+    "DividendYield": "0.0385",
+    "EPS": "8.78",
+    "RevenuePerShareTTM": "67.76",
+    "ProfitMargin": "0.129",
+    "OperatingMarginTTM": "0.14",
+    "ReturnOnAssetsTTM": "0.0573",
+    "ReturnOnEquityTTM": "0.38",
+    "RevenueTTM": "62070000000",
+    "GrossProfitTTM": "33486000000",
+    "DilutedEPSTTM": "8.78",
+    "QuarterlyEarningsGrowthYOY": "0.7",
+    "QuarterlyRevenueGrowthYOY": "0.015",
+    "AnalystTargetPrice": "184.25",
+    "TrailingPE": "19.54",
+    "ForwardPE": "16.75",
+    "PriceToSalesRatioTTM": "2.58",
+    "PriceToBookRatio": "6.86",
+    "EVToRevenue": "3.12",
+    "EVToEBITDA": "9.9",
+    "Beta": "0.743",
+    "52WeekHigh": "199.18",
+    "52WeekLow": "130.6",
+    "50DayMovingAverage": "168.12",
+    "200DayMovingAverage": "173.81",
+    "SharesOutstanding": "917056000",
+    "DividendDate": "2024-06-10",
+    "ExDividendDate": "2024-05-09"
 };
 
-const mockEarnings = {
+const mockEarnings: Earnings = {
     "symbol": "IBM",
     "annualEarnings": [{ "fiscalDateEnding": "2023-12-31", "reportedEPS": "8.15" }],
-    "quarterlyEarnings": [{ "fiscalDateEnding": "2024-03-31", "reportedEPS": "1.68", "surprisePercentage": "5" }],
+    "quarterlyEarnings": [{ "fiscalDateEnding": "2024-03-31", "reportedDate": "2024-04-24", "reportedEPS": "1.68", "estimatedEPS": "1.59", "surprise": "0.09", "surprisePercentage": "5.6604" }],
 };
 
-const mockIncomeStatement = {
+const mockIncomeStatement: IncomeStatement = {
     "symbol": "IBM",
     "annualReports": [{}],
     "quarterlyReports": [{}],
 };
 
-const mockGdp = {
+const mockGdp: EconomicData = {
     "name": "Real Gross Domestic Product",
     "interval": "annual",
     "unit": "billions of dollars",
-    "data": [{ "date": "2023-01-01", "value": "21060.47" }]
+    "data": [{ "date": "2023-01-01", "value": "22560.47" }]
 };
 
-const mockCpi = {
-    "name": "Consumer Price Index",
+const mockCpi: EconomicData = {
+    "name": "Consumer Price Index for all Urban Consumers",
     "interval": "semiannual",
     "unit": "index 1982-1984=100",
     "data": [{ "date": "2024-01-01", "value": "311.12" }]

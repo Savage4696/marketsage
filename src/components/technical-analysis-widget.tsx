@@ -72,9 +72,7 @@ function ReportDialog({ symbol }: { symbol: string }) {
         setReport(null);
         try {
             const result = await generateFinancialReport({ symbol });
-            // A simple way to format the markdown response for better presentation
-            const formattedReport = result.report.replace(/### (.*?)\n/g, '<h3>$1</h3>').replace(/#### (.*?)\n/g, '<h4>$1</h4>').replace(/\n/g, '<br />');
-            setReport(formattedReport);
+            setReport(result.report);
         } catch (error) {
             console.error("Failed to generate financial report:", error);
             const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
@@ -116,7 +114,7 @@ function ReportDialog({ symbol }: { symbol: string }) {
                              </div>
                         )}
                         {report && (
-                            <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: report }} />
+                            <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: report.replace(/### (.*?)\n/g, '<h3>$1</h3>').replace(/#### (.*?)\n/g, '<h4>$1</h4>').replace(/\n/g, '<br />') }} />
                         )}
                         {!isLoading && !report && (
                             <div className="flex flex-col items-center justify-center h-full text-center">
@@ -136,7 +134,7 @@ function ReportDialog({ symbol }: { symbol: string }) {
                 </div>
                  {report && !isLoading && (
                     <div className="pt-4">
-                        <Button onClick={handleGenerateReport}>
+                        <Button onClick={handleGenerateReport} disabled={isLoading}>
                             {isLoading ? (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             ) : (

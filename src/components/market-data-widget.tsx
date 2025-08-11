@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -96,6 +97,14 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
     });
 
     container.current.appendChild(script);
+    
+    return () => {
+      // Cleanup script on component unmount
+      const scriptElement = document.getElementById(scriptId);
+      if (scriptElement) {
+        scriptElement.remove();
+      }
+    }
 
   }, [theme, scriptId]); // Rerun when theme changes
 
@@ -113,6 +122,7 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
 TradingViewMarketOverviewWidget.displayName = 'TradingViewMarketOverviewWidget';
 
 export function MarketDataWidget() {
+  const { theme } = useTheme();
   return (
     <Card className="col-span-1 md:col-span-1 lg:col-span-1">
       <CardHeader>
@@ -120,7 +130,7 @@ export function MarketDataWidget() {
         <CardDescription>A broad look at the latest market activity.</CardDescription>
       </CardHeader>
       <CardContent className="h-[550px] p-0">
-        <TradingViewMarketOverviewWidget />
+        <TradingViewMarketOverviewWidget key={theme} />
       </CardContent>
     </Card>
   );

@@ -16,12 +16,12 @@ import { marked } from 'marked';
 const TradingViewTAWidget = memo(function TradingViewTAWidget({ symbol }: { symbol: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const scriptId = `tv-ta-widget-script-${symbol}`;
+  const scriptId = `tv-ta-widget-script-${symbol.replace(/[^a-zA-Z0-9]/g, '')}`;
 
   useEffect(() => {
     if (!containerRef.current) return;
 
-    // Clear previous widget and script to prevent memory leaks and duplicate widgets
+    // Ensure the container is empty before appending the script
     containerRef.current.innerHTML = '';
     const existingScript = document.getElementById(scriptId);
     if (existingScript) {
@@ -47,6 +47,14 @@ const TradingViewTAWidget = memo(function TradingViewTAWidget({ symbol }: { symb
 
     script.innerHTML = JSON.stringify(config);
     containerRef.current.appendChild(script);
+    
+    return () => {
+      // Cleanup script on component unmount
+      const scriptElement = document.getElementById(scriptId);
+      if (scriptElement) {
+        scriptElement.remove();
+      }
+    }
 
   }, [symbol, theme, scriptId]);
 
@@ -144,6 +152,7 @@ function ReportDialog({ symbol }: { symbol: string }) {
 
 
 export function TechnicalAnalysisWidget({ symbol }: { symbol: string }) {
+  const { theme } = useTheme();
   return (
     <Card className="h-full flex flex-col">
       <CardHeader>
@@ -156,7 +165,7 @@ export function TechnicalAnalysisWidget({ symbol }: { symbol: string }) {
         </div>
       </CardHeader>
       <CardContent className="flex-grow p-0">
-        <TradingViewTAWidget symbol={symbol} />
+        <TradingViewTAWidget key={theme} symbol={symbol} />
       </CardContent>
     </Card>
   );

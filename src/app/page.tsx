@@ -16,14 +16,13 @@ import { MarketSandboxChart } from '@/components/market-sandbox-chart';
 import type { NewsArticle } from '@/lib/types';
 
 
-function DashboardView() {
-  const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
+function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
   const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
   const [fetchedArticles, setFetchedArticles] = React.useState<NewsArticle[]>([]);
   
-  const handleArticlesFetched = (articles: NewsArticle[]) => {
+  const handleArticlesFetched = React.useCallback((articles: NewsArticle[]) => {
     setFetchedArticles(articles);
-  };
+  }, []);
 
   return (
     <>
@@ -77,7 +76,7 @@ export default function DashboardPage() {
         <SidebarInset className="flex-1">
           <DashboardHeader />
           <main className="p-4 sm:p-6 lg:p-8 space-y-6">
-            {activeView === 'dashboard' && <DashboardView />}
+            {activeView === 'dashboard' && <DashboardView selectedMarkets={selectedMarkets} />}
             {activeView === 'heatmap' && <StockHeatmap />}
           </main>
         </SidebarInset>

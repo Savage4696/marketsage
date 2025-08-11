@@ -10,7 +10,6 @@ import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
 import { StockHeatmap } from '@/components/stock-heatmap';
-import { TechnicalAnalysisWidget } from '@/components/technical-analysis-widget';
 import { MarketSandboxChart } from '@/components/market-sandbox-chart';
 import { EconomicCalendar } from '@/components/economic-calendar';
 import type { NewsArticle } from '@/lib/types';
@@ -41,13 +40,10 @@ function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
         </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
-        <div className="lg:col-span-3 space-y-6">
+        <div className="lg:col-span-5 space-y-6">
           <MarketSandboxChart
             symbol={chartSymbol}
           />
-        </div>
-        <div className="lg:col-span-2 space-y-6">
-          <TechnicalAnalysisWidget symbol={chartSymbol}/>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">

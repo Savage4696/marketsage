@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { generateFinancialReport } from '@/ai/flows/generate-financial-report';
 import { useToast } from "@/hooks/use-toast";
 import { Telescope, Loader2 } from 'lucide-react';
+import { marked } from 'marked';
 
 const TradingViewTAWidget = memo(function TradingViewTAWidget({ symbol }: { symbol: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -72,7 +73,8 @@ function ReportDialog({ symbol }: { symbol: string }) {
         setReport(null);
         try {
             const result = await generateFinancialReport({ symbol });
-            setReport(result.report);
+            const htmlResult = await marked.parse(result.report);
+            setReport(htmlResult);
         } catch (error) {
             console.error("Failed to generate financial report:", error);
             const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
@@ -114,14 +116,14 @@ function ReportDialog({ symbol }: { symbol: string }) {
                              </div>
                         )}
                         {report && (
-                            <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: report.replace(/### (.*?)\n/g, '<h3>$1</h3>').replace(/#### (.*?)\n/g, '<h4>$1</h4>').replace(/\n/g, '<br />') }} />
+                            <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: report }} />
                         )}
                         {!isLoading && !report && (
                             <div className="flex flex-col items-center justify-center h-full text-center">
                                  <Telescope className="h-12 w-12 text-muted-foreground mb-4" />
                                  <h3 className="text-lg font-semibold">Generate a Deep Dive Report</h3>
                                  <p className="text-muted-foreground">Click the button below to have our AI analyze this company's fundamentals and the current economic outlook.</p>
-                                 <Button onClick={handleGenerateReport} className="mt-4">
+                                 <Button onClick={handleGenerateReport} className="mt-4" disabled={isLoading}>
                                     {isLoading ? (
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                     ) : (

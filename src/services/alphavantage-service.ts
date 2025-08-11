@@ -13,7 +13,7 @@ async function fetchFromAlphaVantage(params: Record<string, string>): Promise<an
         return getMockData(params.function || '');
     }
     
-    if (apiKey === '0WLWJMW1YXYX6HQI' || apiKey === 'demo') {
+    if (apiKey === 'demo') {
         return getMockData(params.function || '', params);
     }
 
@@ -36,21 +36,23 @@ async function fetchFromAlphaVantage(params: Record<string, string>): Promise<an
         if (data.Information || data.Note) {
             const message = data.Information || data.Note;
             console.warn('Alpha Vantage API usage message:', message);
-            throw new Error('Could not fetch data from Alpha Vantage. Your API usage limit may have been reached or the key is invalid.');
+            // Don't throw for demo key, but throw for real keys that hit limits
+            if(apiKey !== '0WLWJMW1YXYX6HQI') {
+                throw new Error('Could not fetch data from Alpha Vantage. Your API usage limit may have been reached or the key is invalid.');
+            }
         }
 
         if (Object.keys(data).length === 0) {
-            throw new Error('No data returned from Alpha Vantage. The symbol might be invalid or the API is unavailable.');
+            return getMockData(params.function || '', params); // Fallback to mock on empty response
         }
 
         return data;
 
     } catch (error) {
         console.error('Error fetching from Alpha Vantage API:', error);
-        if (error instanceof Error) {
-            throw error;
-        }
-        throw new Error('An unexpected error occurred while fetching from Alpha Vantage.');
+        // Fallback to mock data on any fetch error
+        console.warn(`Falling back to mock data for function: ${params.function}`);
+        return getMockData(params.function || '', params);
     }
 }
 

@@ -21,6 +21,8 @@ import { generateTradeRecommendation } from '@/ai/flows/generate-trade-recommend
 import type { TradeRecommendation } from '@/lib/types';
 import { Loader2, WandSparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+
 
 const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe }: { symbol: string; timeframe: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -110,11 +112,12 @@ const timeframes = [
 ];
 
 
-export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string; onSymbolChange: (symbol: string) => void }) {
+export function MarketSandboxChart({ symbol }: { symbol: string; }) {
   const [riskPercent, setRiskPercent] = useState(1);
   const [timeframe, setTimeframe] = useState('D');
   const [recommendation, setRecommendation] = useState<TradeRecommendation | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const { toast } = useToast();
 
   const handleGenerateRecommendation = async () => {
     setIsAnalyzing(true);
@@ -132,6 +135,11 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
         stopLoss: 0,
         takeProfit: 0,
         rationale: `Failed to get recommendation: ${errorMessage}`,
+      });
+      toast({
+        variant: "destructive",
+        title: "Analysis Failed",
+        description: errorMessage,
       });
     } finally {
       setIsAnalyzing(false);

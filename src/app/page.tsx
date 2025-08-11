@@ -13,6 +13,7 @@ import { MarketDataWidget } from '@/components/market-data-widget';
 import { StockHeatmap } from '@/components/stock-heatmap';
 import { TechnicalAnalysisWidget } from '@/components/technical-analysis-widget';
 import { MarketSandboxChart } from '@/components/market-sandbox-chart';
+import { EconomicCalendar } from '@/components/economic-calendar';
 import type { NewsArticle } from '@/lib/types';
 
 
@@ -44,7 +45,6 @@ function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
         <div className="lg:col-span-3 space-y-6">
           <MarketSandboxChart
             symbol={chartSymbol}
-            onSymbolChange={setChartSymbol}
           />
         </div>
         <div className="lg:col-span-2 space-y-6">
@@ -78,6 +78,7 @@ export default function DashboardPage() {
           <main className="p-4 sm:p-6 lg:p-8 space-y-6">
             {activeView === 'dashboard' && <DashboardView selectedMarkets={selectedMarkets} />}
             {activeView === 'heatmap' && <StockHeatmap />}
+            {activeView === 'calendar' && <EconomicCalendar />}
           </main>
         </SidebarInset>
       </div>

@@ -11,7 +11,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import type { GenerateMarketInsightsInput, GenerateMarketInsightsOutput } from '@/lib/types';
 import { getLatestCryptoListings } from '@/services/coinmarketcap-service';
-import type { CryptoListing } from '@/services/coinmarketcap-service';
+import { getLatestForexRate } from '@/services/fxapi-service';
 
 const CryptoListingSchema = z.object({
   name: z.string(),
@@ -20,17 +20,41 @@ const CryptoListingSchema = z.object({
   percent_change_24h: z.number(),
 });
 
+const ForexQuoteSchema = z.object({
+  price: z.number(),
+  change_pct: z.number(),
+});
+
 const getCryptoDataTool = ai.defineTool(
     {
         name: 'getCryptoData',
         description: 'Get the latest market data for top cryptocurrencies, including price and 24-hour change.',
         inputSchema: z.object({
-          limit: z.number().default(10).describe('The number of cryptocurrencies to fetch.')
+          limit: z.number().default(5).describe('The number of cryptocurrencies to fetch.')
         }),
         outputSchema: z.array(CryptoListingSchema),
     },
     async ({ limit }) => {
         return await getLatestCryptoListings(limit);
+    }
+);
+
+const getForexDataTool = ai.defineTool(
+    {
+        name: 'getForexData',
+        description: 'Get the latest exchange rate for major Forex pairs like EUR/USD, GBP/USD, and USD/JPY.',
+        inputSchema: z.object({
+            pairs: z.array(z.string()).default(['EUR/USD', 'GBP/USD', 'USD/JPY']).describe('An array of forex pairs to fetch data for.')
+        }),
+        outputSchema: z.record(z.string(), ForexQuoteSchema),
+    },
+    async ({ pairs }) => {
+        const results: Record<string, any> = {};
+        for (const pair of pairs) {
+            const [from, to] = pair.split('/');
+            results[pair] = await getLatestForexRate(from, to);
+        }
+        return results;
     }
 );
 
@@ -59,14 +83,18 @@ export async function generateMarketInsights(input: GenerateMarketInsightsInput)
 
 const prompt = ai.definePrompt({
   name: 'generateMarketInsightsPrompt',
-  tools: [getCryptoDataTool],
+  tools: [getCryptoDataTool, getForexDataTool],
   input: {schema: GenerateMarketInsightsInputSchema},
   output: {schema: GenerateMarketInsightsOutputSchema},
   prompt: `You are a world-class financial analyst AI, similar to one used by top-tier hedge funds. Your audience consists of experienced traders who require sophisticated, data-driven, and actionable insights.
 
   For each of the following market categories, provide a detailed and predictive analysis. Your response must be in the form of a JSON object containing an array of insights.
 
-  **CRITICAL:** If one of the categories is 'crypto', you MUST call the \`getCryptoDataTool\` to get the latest cryptocurrency data to inform your analysis. Use this live data to make your insights timely and relevant.
+  **CRITICAL DATA FEEDS:**
+  - If one of the categories is 'crypto', you MUST call the \`getCryptoDataTool\` to get the latest cryptocurrency data to inform your analysis.
+  - If one of the categories is 'forex', you MUST call the \`getForexDataTool\` to get live exchange rates for major pairs.
+
+  Use this live data to make your insights timely and relevant.
 
   Market Categories:
   {{#each marketCategories}}

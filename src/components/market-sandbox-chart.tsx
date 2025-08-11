@@ -75,16 +75,18 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
             hotlist: false,
             calendar: false,
             studies: ["RSI", "MACD", "MAExp"],
+            // The ready callback is the correct way to handle post-load events
+            ready: (callback: any) => {
+                 widgetRef.current.onChartReady(() => {
+                    widgetRef.current.subscribe('symbol_change', (newSymbolData: any) => {
+                        onSymbolChange(newSymbolData.ticker);
+                    });
+                });
+            },
           };
 
           const widget = new (window as any).TradingView.widget(widgetOptions);
           widgetRef.current = widget;
-
-          widget.onChartReady(() => {
-            widget.subscribe('symbol_change', (newSymbolData: any) => {
-              onSymbolChange(newSymbolData.ticker);
-            });
-          });
       }
     };
 

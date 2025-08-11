@@ -22,15 +22,52 @@ const CandleSchema = z.object({
   s: z.string(),
 });
 
+const getAnalysisTimeframesTool = ai.defineTool(
+    {
+        name: 'getAnalysisTimeframes',
+        description: 'Determines the higher and lower timeframes to use for multi-timeframe analysis based on a primary timeframe.',
+        inputSchema: z.object({
+            primaryTimeframe: z.string().describe('The primary analysis timeframe, e.g., "1D", "4H", "60".')
+        }),
+        outputSchema: z.object({
+            higherTimeframe: z.string().describe('The suggested higher timeframe for context, e.g., "1W".'),
+            primaryTimeframe: z.string().describe('The primary timeframe.'),
+            lowerTimeframe: z.string().describe('The suggested lower timeframe for entry timing, e.g., "60".'),
+        }),
+    },
+    async ({ primaryTimeframe }) => {
+        // This logic can be expanded, but provides a solid default for now.
+        const mapping: Record<string, { h: string, l: string }> = {
+            'M': { h: '3M', l: 'W' },
+            'W': { h: 'M', l: 'D' },
+            'D': { h: 'W', l: '60' },
+            '240': { h: 'D', l: '30' }, // 4H
+            '60': { h: '240', l: '15' },
+            '30': { h: '60', l: '5' },
+            '15': { h: '30', l: '1' },
+            '5': { h: '15', l: '1' },
+            '1': { h: '5', l: '1' },
+        };
+        const timeframeKey = primaryTimeframe.replace('1H', '60').replace('4H', '240').replace('1D', 'D').replace('1W', 'W').replace('1M', 'M');
+        const result = mapping[timeframeKey] || { h: 'D', l: '15' }; // Default fallback
+        return {
+            higherTimeframe: result.h,
+            primaryTimeframe: timeframeKey,
+            lowerTimeframe: result.l,
+        };
+    }
+);
+
+
 // Define the Genkit tool for fetching historical data
 const getHistoricalDataTool = ai.defineTool(
   {
     name: 'getHistoricalData',
-    description: 'Get historical candlestick (OHLCV) data for a financial symbol for various timeframes.',
+    description: 'Get historical candlestick (OHLCV) data for a financial symbol for various timeframes. Use this multiple times for different timeframes.',
     inputSchema: z.object({
       symbol: z.string().describe('The financial symbol (e.g., "NASDAQ:AAPL").'),
       resolution: z.string().describe('The timeframe resolution. Supported values: "1", "5", "15", "30", "60", "D", "W", "M".'),
-      count: z.number().describe('The number of candles to retrieve.'),
+      count: z.number().default(200).describe('The number of candles to retrieve, default is 200.'),
     }),
     outputSchema: CandleSchema,
   },
@@ -71,7 +108,7 @@ const TradeRecommendationSchema = z.object({
 // Define the main prompt for the AI
 const tradeRecommendationPrompt = ai.definePrompt({
   name: 'tradeRecommendationPrompt',
-  tools: [getCurrentPriceTool, getHistoricalDataTool],
+  tools: [getCurrentPriceTool, getHistoricalDataTool, getAnalysisTimeframesTool],
   input: { schema: GenerateTradeRecommendationInputSchema },
   output: { schema: TradeRecommendationSchema },
   prompt: `
@@ -83,14 +120,15 @@ const tradeRecommendationPrompt = ai.definePrompt({
 
     Execute the following process with institutional-grade precision:
 
-    1.  **Data Acquisition:**
-        *   First, use the \`getCurrentPrice\` tool to get the latest real-time price for {{{symbol}}}. This is your anchor point.
-        *   Then, use the \`getHistoricalData\` tool to fetch candlestick data. You MUST analyze at least three timeframes: the user's primary timeframe ({{{timeframe}}}), a higher timeframe (e.g., Daily 'D' if primary is '60'), and a lower timeframe (e.g., '15' if primary is '60') to understand the complete market context. Fetch at least 200 candles for each timeframe.
+    1.  **Data Acquisition Strategy:**
+        *   First, call the \`getAnalysisTimeframes\` tool with the primary timeframe '{{{timeframe}}}' to determine the higher, primary, and lower timeframes for your analysis.
+        *   Next, call the \`getCurrentPrice\` tool to get the latest real-time price for {{{symbol}}}. This is your anchor point.
+        *   Then, using the timeframes from step 1, call the \`getHistoricalData\` tool **three times**: once for the higher timeframe, once for the primary timeframe, and once for the lower timeframe. Fetch 200 candles for each.
 
     2.  **Multi-Timeframe Technical Analysis:**
-        *   **Higher Timeframe (Context):** Identify the dominant market trend and key long-term support/resistance zones. Is the overall market bullish, bearish, or consolidating?
-        *   **Primary Timeframe (Setup):** Conduct a detailed analysis on the {{{timeframe}}} chart. Identify chart patterns, key levels (swing highs/lows, order blocks, liquidity pools), and indicator signals (e.g., RSI divergence, moving average crosses).
-        *   **Lower Timeframe (Entry Timing):** Use the lower timeframe to fine-tune your entry point and confirm the setup seen on the primary timeframe.
+        *   **Higher Timeframe (Context):** Using the historical data, identify the dominant market trend and key long-term support/resistance zones. Is the overall market bullish, bearish, or consolidating?
+        *   **Primary Timeframe (Setup):** Conduct a detailed analysis on the primary timeframe data. Identify chart patterns, key levels (swing highs/lows, order blocks, liquidity pools), and indicator signals (e.g., RSI divergence, moving average crosses).
+        *   **Lower Timeframe (Entry Timing):** Use the lower timeframe data to fine-tune your entry point and confirm the setup seen on the primary timeframe.
 
     3.  **Signal Generation & Trade Level Formulation:**
         *   Based on the confluence of your analysis across the timeframes, determine the trade direction. Issue a clear 'BUY', 'SELL', or 'HOLD' signal. 'HOLD' is appropriate if there is no clear high-probability setup.

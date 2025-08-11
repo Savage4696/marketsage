@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview A flow to generate a detailed trade recommendation for a given market symbol.
+ * @fileOverview A flow to generate a detailed trade recommendation for a given market symbol based on a single timeframe.
  *
  * - generateTradeRecommendation - Generates a trade signal with entry, stop-loss, and take-profit levels.
  */
@@ -22,29 +23,27 @@ const CandleSchema = z.object({
   s: z.string(),
 });
 
-// A new, consolidated tool to fetch all necessary market data in one go.
-const getMarketAnalysisDataTool = ai.defineTool(
+// A tool to fetch the necessary market data for a single timeframe analysis.
+const getSingleTimeframeDataTool = ai.defineTool(
     {
-        name: 'getMarketAnalysisData',
-        description: 'Gets all required data for a technical analysis of a symbol: current price, and historical data for Weekly, Daily, and 4-Hour timeframes.',
+        name: 'getSingleTimeframeData',
+        description: 'Gets the required data for a technical analysis of a symbol: its current price and historical data for a specific timeframe.',
         inputSchema: z.object({
-            symbol: z.string().describe('The financial symbol (e.g., "NASDAQ:AAPL").')
+            symbol: z.string().describe('The financial symbol (e.g., "NASDAQ:AAPL").'),
+            timeframe: z.string().describe('The chart resolution or timeframe (e.g., "D" for daily, "60" for 60-minute).'),
+            candleCount: z.number().default(200).describe('The number of historical candles to fetch.'),
         }),
         outputSchema: z.object({
             currentPrice: z.number(),
-            weeklyData: CandleSchema,
-            dailyData: CandleSchema,
-            fourHourData: CandleSchema,
+            historicalData: CandleSchema,
         }),
     },
-    async ({ symbol }) => {
-        const [currentPrice, weeklyData, dailyData, fourHourData] = await Promise.all([
+    async ({ symbol, timeframe, candleCount }) => {
+        const [currentPrice, historicalData] = await Promise.all([
             getLatestPrice(symbol),
-            getHistoricalData(symbol, 'W', 100), // ~2 years of weekly data
-            getHistoricalData(symbol, 'D', 200), // ~1 year of daily data
-            getHistoricalData(symbol, '240', 120), // ~2 months of 4-hour data
+            getHistoricalData(symbol, timeframe, candleCount),
         ]);
-        return { currentPrice, weeklyData, dailyData, fourHourData };
+        return { currentPrice, historicalData };
     }
 );
 
@@ -52,8 +51,7 @@ const getMarketAnalysisDataTool = ai.defineTool(
 const GenerateTradeRecommendationInputSchema = z.object({
   symbol: z.string().describe('The market symbol to analyze (e.g., "NASDAQ:AAPL").'),
   riskPercent: z.number().min(0.1).max(10).describe('The user-defined maximum risk percentage for the trade.'),
-  // Timeframe is now determined by the flow, not user input, for consistency.
-  timeframe: z.string().describe('The primary timeframe for the analysis (e.g., "D", "240", "60"). This is noted but the analysis will use W, D, and 240 timeframes.'),
+  timeframe: z.string().describe('The primary timeframe for the analysis (e.g., "D", "240", "60").'),
 });
 
 const TradeRecommendationSchema = z.object({
@@ -69,38 +67,38 @@ const TradeRecommendationSchema = z.object({
 // Define the main prompt for the AI
 const tradeRecommendationPrompt = ai.definePrompt({
   name: 'tradeRecommendationPrompt',
-  tools: [getMarketAnalysisDataTool],
+  tools: [getSingleTimeframeDataTool],
   input: { schema: GenerateTradeRecommendationInputSchema },
   output: { schema: TradeRecommendationSchema },
   prompt: `
-    You are a prudent and experienced technical strategist. Your primary goal is to identify high-probability trade setups using a top-down, multi-timeframe analysis, while prioritizing risk management. A 'HOLD' recommendation is a critical and valid strategy when market conditions are unclear or risky.
+    You are an expert technical analyst. Your task is to analyze a single chart and provide a clear, actionable trade recommendation (BUY, SELL, or HOLD). You must base your analysis *only* on the provided historical data and current price.
 
     **Symbol:** {{{symbol}}}
-    **User's Primary Timeframe:** {{{timeframe}}}
+    **Analysis Timeframe:** {{{timeframe}}}
     **Max Risk:** {{{riskPercent}}}%
 
     **Execution Plan:**
 
-    1.  **Gather All Data:** Call the \`getMarketAnalysisDataTool\` tool once to get the current price and historical data for the Weekly, Daily, and 4-Hour timeframes for {{{symbol}}}.
+    1.  **Gather Data:** Call the \`getSingleTimeframeDataTool\` to get the current price and historical data for the {{{symbol}}} on the {{{timeframe}}} timeframe.
 
-    2.  **Top-Down Analysis (Internal Monologue):**
-        *   **Weekly Chart (The Trend):** Based on the \`weeklyData\`, what is the long-term, dominant trend? Is it clearly bullish, bearish, or ranging? Identify major, long-term support and resistance zones. This sets the overall context.
-        *   **Daily Chart (The Setup):** Based on the \`dailyData\`, is there a valid trade setup that aligns with the Weekly trend? Look for patterns like consolidations, flags, or pullbacks to key moving averages or support/resistance levels. Are indicators like RSI or MACD confirming this setup?
-        *   **4-Hour Chart (The Entry Trigger):** Based on the \`fourHourData\`, is there a precise entry trigger that confirms the Daily setup? Look for candlestick patterns, a break of a short-term trendline, or an indicator crossover.
+    2.  **Chart Analysis:**
+        *   **Trend Identification:** What is the primary trend on this chart? (Uptrend, Downtrend, Sideways/Ranging).
+        *   **Key Levels:** Identify the most significant, nearest support and resistance levels.
+        *   **Indicator Check:** Are there any standard technical indicators that provide a clear signal (e.g., RSI overbought/oversold, MACD crossover)? You don't have the indicator values, but analyze the price action as if you did.
+        *   **Candlestick Patterns:** Note any recent, significant candlestick patterns (e.g., engulfing, doji, hammer).
 
     3.  **Synthesize and Formulate Recommendation:**
-        *   **If all three timeframes align (e.g., Weekly trend is up, Daily has a bullish flag, 4-Hour shows a breakout):** Formulate a 'BUY' signal.
-        *   **If all three timeframes align for a short (e.g., Weekly trend is down, Daily is in a bearish channel, 4-Hour breaks support):** Formulate a 'SELL' signal.
-        *   **If timeframes conflict (e.g., Weekly is bullish but Daily is showing strong bearish divergence):** This is a classic signal for a 'HOLD'. Market conditions are uncertain.
-        *   **For 'BUY'/'SELL':**
-            *   **Entry Price:** Use the \`currentPrice\`.
-            *   **Stop Loss:** Place this at a technically sound level that *invalidates the trade idea* (e.g., below the recent swing low for a BUY).
-            *   **Take Profit:** Target the next logical resistance/support level, ensuring at least a 1.5:1 reward-to-risk ratio.
-        *   **For 'HOLD':**
-            *   Set entryPrice, stopLoss, and takeProfit to 0.
-            *   **Rationale:** This is the most important part. Clearly explain *why* you are recommending a HOLD by referencing the conflicting signals between the timeframes. Example: "Recommending HOLD as the Weekly chart shows a strong uptrend, but the Daily chart is forming a bearish reversal pattern near key resistance, indicating indecision."
+        *   **BUY Signal:** If the trend is up and price is bouncing from support, or breaking out of a bullish pattern, recommend a BUY.
+        *   **SELL Signal:** If the trend is down and price is rejecting from resistance, or breaking down from a bearish pattern, recommend a SELL.
+        *   **HOLD Signal:** If the price is in a tight range, trends are unclear, or candlestick patterns are contradictory, recommend a HOLD. A HOLD is a perfectly valid and often wise recommendation.
 
-    4.  **Confidence Score:** Score your confidence in the setup (0-100). For a HOLD, this score reflects the confidence in the *indecision* itself.
+    4.  **Define Trade Levels (for BUY/SELL signals only):**
+        *   **Entry Price:** Use the current market price.
+        *   **Stop Loss:** Place this at a technically sound level that *invalidates the trade idea* (e.g., just below the recent swing low for a BUY, or just above a recent swing high for a SELL).
+        *   **Take Profit:** Target the next logical resistance (for BUYs) or support (for SELLs) level. Ensure at least a 1.5:1 reward-to-risk ratio.
+        *   **For 'HOLD':** Set entryPrice, stopLoss, and takeProfit to 0.
+
+    5.  **Rationale:** Provide a concise explanation for your decision, referencing your analysis from step 2. For a HOLD, clearly explain the market indecision.
 
     Provide your final, actionable recommendation in the required JSON format.
   `,

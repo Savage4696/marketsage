@@ -9,20 +9,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Sparkles, Compass, Upload, WandSparkles, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
+import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
 
 type MarketInsightsCardProps = {
-  insights: string | null | undefined;
-  isLoading: boolean;
-  onAnalyzeChart: (imageDataUri: string, prompt?: string) => void;
   selectedMarkets: string[];
-  onGenerateInsights: (insights: string) => void;
 };
 
-export function MarketInsightsCard({ insights, isLoading, onAnalyzeChart, selectedMarkets, onGenerateInsights: setParentInsights }: MarketInsightsCardProps) {
+export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps) {
   const [imageFile, setImageFile] = React.useState<File | null>(null);
   const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const [prompt, setPrompt] = React.useState('');
   const [isGenerating, setIsGenerating] = React.useState(false);
+  const [isAnalyzing, setIsAnalyzing] = React.useState(false);
+  const [insights, setInsights] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -46,9 +45,23 @@ export function MarketInsightsCard({ insights, isLoading, onAnalyzeChart, select
     }
   };
 
-  const handleAnalyzeClick = () => {
+  const handleAnalyzeClick = async () => {
     if (imagePreview) {
-      onAnalyzeChart(imagePreview, prompt);
+      setIsAnalyzing(true);
+      setInsights(null); // Clear old insights
+      try {
+        const result = await analyzeChartImage({ imageDataUri: imagePreview, prompt });
+        setInsights(result.analysis);
+      } catch (error) {
+        console.error("Error analyzing chart image:", error);
+        toast({
+          variant: "destructive",
+          title: "Error Analyzing Image",
+          description: error instanceof Error ? error.message : "An unexpected error occurred. Please try again later.",
+        });
+      } finally {
+        setIsAnalyzing(false);
+      }
     }
   };
 
@@ -62,10 +75,10 @@ export function MarketInsightsCard({ insights, isLoading, onAnalyzeChart, select
       return;
     }
     setIsGenerating(true);
-    setParentInsights(''); // Clear previous insights
+    setInsights(null); // Clear previous insights
     try {
       const result = await generateMarketInsights({ marketCategories: selectedMarkets });
-      setParentInsights(result.marketInsights);
+      setInsights(result.marketInsights);
     } catch (error) {
       console.error("Error generating market insights:", error);
       toast({
@@ -78,8 +91,7 @@ export function MarketInsightsCard({ insights, isLoading, onAnalyzeChart, select
     }
   };
   
-  const totalLoading = isLoading || isGenerating;
-  const hasContent = totalLoading || insights;
+  const totalLoading = isAnalyzing || isGenerating;
 
   return (
     <Card className="w-full flex flex-col min-h-[400px]">
@@ -145,7 +157,7 @@ export function MarketInsightsCard({ insights, isLoading, onAnalyzeChart, select
            </div>
         </div>
         <Button onClick={handleAnalyzeClick} disabled={!imageFile || totalLoading} className="w-full">
-            {isLoading ? (
+            {isAnalyzing ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
                 <WandSparkles className="mr-2 h-4 w-4" />

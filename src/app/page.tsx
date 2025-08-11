@@ -6,56 +6,31 @@ import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import AppSidebar from '@/components/app-sidebar';
 import { DashboardHeader } from '@/components/dashboard-header';
 import { MarketInsightsCard } from '@/components/market-insights-card';
-import { MarketSandboxChart } from '@/components/market-sandbox-chart';
+import { TimelineWidget } from '@/components/timeline-widget';
 import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
 import { StockHeatmap } from '@/components/stock-heatmap';
 import { TechnicalAnalysisWidget } from '@/components/technical-analysis-widget';
-import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
-import type { AnalyzeChartImageOutput, NewsArticle } from '@/lib/types';
-import { useToast } from "@/hooks/use-toast";
+import { MarketSandboxChart } from '@/components/market-sandbox-chart';
+import type { NewsArticle } from '@/lib/types';
+
 
 function DashboardView() {
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
-  const [insights, setInsights] = React.useState<AnalyzeChartImageOutput | null>(null);
-  const [isGenerating, setIsGenerating] = React.useState(false);
   const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
   const [fetchedArticles, setFetchedArticles] = React.useState<NewsArticle[]>([]);
-  const { toast } = useToast();
-
-  const handleChartImageAnalysis = async (imageDataUri: string, prompt?: string) => {
-    setIsGenerating(true);
-    setInsights(null);
-    try {
-      const result = await analyzeChartImage({ imageDataUri, prompt });
-      setInsights({ analysis: result.analysis });
-    } catch (error) {
-      console.error("Error analyzing chart image:", error);
-      toast({
-        variant: "destructive",
-        title: "Error Analyzing Image",
-        description: error instanceof Error ? error.message : "An unexpected error occurred. Please try again later.",
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const handleArticlesFetched = React.useCallback((articles: NewsArticle[]) => {
+  
+  const handleArticlesFetched = (articles: NewsArticle[]) => {
     setFetchedArticles(articles);
-  }, []);
+  };
 
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <MarketInsightsCard
-            insights={insights?.analysis}
-            isLoading={isGenerating}
-            onGenerateInsights={() => { /* Placeholder for future central button */ }}
             selectedMarkets={selectedMarkets}
-            onAnalyzeChart={handleChartImageAnalysis}
           />
         </div>
         <div className="lg:col-span-1 space-y-6">
@@ -63,6 +38,7 @@ function DashboardView() {
             selectedMarkets={selectedMarkets}
             onArticlesFetched={handleArticlesFetched}
           />
+           <TimelineWidget />
         </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">

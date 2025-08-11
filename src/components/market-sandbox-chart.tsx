@@ -122,6 +122,7 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
   const [recommendation, setRecommendation] = useState<TradeRecommendation | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const { toast } = useToast();
+  const { theme } = useTheme();
   
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);

@@ -74,12 +74,6 @@ export async function getRealCPI(): Promise<EconomicData> {
     return fetchFromAlphaVantage({ function: 'CPI', interval: 'semiannual' });
 }
 
-export async function getForexDaily(from_symbol: string, to_symbol: string) {
-    const data = await fetchFromAlphaVantage({ function: 'CURRENCY_EXCHANGE_RATE', from_currency: from_symbol, to_currency: to_symbol });
-    // The relevant data is in a specific key, extract it.
-    return data['Realtime Currency Exchange Rate'];
-}
-
 
 // Provides mock data for development when the API key is set to 'demo' or not provided.
 function getMockData(functionName: string, params: Record<string, string> = {}) {
@@ -88,21 +82,6 @@ function getMockData(functionName: string, params: Record<string, string> = {}) 
     if (functionName === 'INCOME_STATEMENT') return mockIncomeStatement;
     if (functionName === 'REAL_GDP') return mockGdp;
     if (functionName === 'CPI') return mockCpi;
-    if (functionName === 'CURRENCY_EXCHANGE_RATE') {
-        return { 
-            'Realtime Currency Exchange Rate': {
-                '1. From_Currency Code': params.from_currency,
-                '2. From_Currency Name': `Mock ${params.from_currency}`,
-                '3. To_Currency Code': params.to_currency,
-                '4. To_Currency Name': `Mock ${params.to_currency}`,
-                '5. Exchange Rate': (1 + (Math.random() - 0.5) * 0.1).toFixed(4),
-                '6. Last Refreshed': new Date().toISOString(),
-                '7. Time Zone': 'UTC',
-                '8. Bid Price': (1 + (Math.random() - 0.5) * 0.1).toFixed(4),
-                '9. Ask Price': (1 + (Math.random() - 0.5) * 0.1).toFixed(4),
-            }
-        };
-    }
     return {};
 }
 

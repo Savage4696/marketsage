@@ -11,3 +11,4 @@ import '@/ai/flows/analyze-chart-image.ts';
 import '@/ai/flows/generate-financial-report.ts';
 import '@/services/coinmarketcap-service.ts';
 import '@/services/alphavantage-service.ts';
+import '@/services/fxapi-service.ts';

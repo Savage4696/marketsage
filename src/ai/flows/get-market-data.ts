@@ -10,7 +10,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import type { GetMarketDataInput, GetMarketDataOutput, MarketDataItem } from '@/lib/types';
 import { getLatestCryptoListings } from '@/services/coinmarketcap-service';
-import { getForexDaily } from '@/services/alphavantage-service';
+import { getLatestForexRate } from '@/services/fxapi-service';
 
 
 // Zod schemas are still needed for Genkit flow and prompt definitions.
@@ -56,19 +56,18 @@ const getMarketDataFlow = ai.defineFlow(
         remainingSymbols = remainingSymbols.filter(s => s !== 'crypto');
     }
 
-    // Handle Forex symbols
+    // Handle Forex symbols using FxApi
     const forexSymbols = remainingSymbols.filter(s => s.includes('/'));
     if (forexSymbols.length > 0) {
         const forexDataPromises = forexSymbols.map(async (symbol) => {
             const [from, to] = symbol.split('/');
             try {
-                const data = await getForexDaily(from, to);
+                const data = await getLatestForexRate(from, to);
                 return {
                     id: symbol.toLowerCase().replace('/', '-'),
                     name: symbol,
-                    value: parseFloat(data['5. Exchange Rate']),
-                    // AlphaVantage free tier doesn't provide change, so we mock it.
-                    change: (Math.random() - 0.5) * 0.4,
+                    value: data.price,
+                    change: data.change_pct, // Use the percentage change
                 };
             } catch (e) {
                 console.error(`Failed to fetch forex data for ${symbol}:`, e);

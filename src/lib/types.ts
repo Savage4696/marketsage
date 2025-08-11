@@ -40,12 +40,21 @@ export type GetNewsFeedOutput = {
 };
 
 // Types for generate-market-insights.ts
+export type InsightDetail = {
+  category: string;
+  thesis: string;
+  drivers: string;
+  catalysts: string;
+  contrarianView: string;
+};
+
 export type GenerateMarketInsightsInput = {
   marketCategories: string[];
 };
 export type GenerateMarketInsightsOutput = {
-  marketInsights: string;
+  insights: InsightDetail[];
 };
+
 
 // Types for analyze-news-impact.ts
 export type AnalyzeNewsImpactInput = {

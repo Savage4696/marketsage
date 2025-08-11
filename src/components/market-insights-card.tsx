@@ -6,10 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Sparkles, Compass, Upload, WandSparkles, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
 import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
+import type { InsightDetail } from '@/lib/types';
 
 type MarketInsightsCardProps = {
   selectedMarkets: string[];
@@ -21,7 +23,8 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
   const [prompt, setPrompt] = React.useState('');
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
-  const [insights, setInsights] = React.useState<string | null>(null);
+  const [insights, setInsights] = React.useState<InsightDetail[] | null>(null);
+  const [chartAnalysis, setChartAnalysis] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -48,10 +51,11 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
   const handleAnalyzeClick = async () => {
     if (imagePreview) {
       setIsAnalyzing(true);
-      setInsights(null); // Clear old insights
+      setChartAnalysis(null);
+      setInsights(null);
       try {
         const result = await analyzeChartImage({ imageDataUri: imagePreview, prompt });
-        setInsights(result.analysis);
+        setChartAnalysis(result.analysis);
       } catch (error) {
         console.error("Error analyzing chart image:", error);
         toast({
@@ -75,10 +79,11 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
       return;
     }
     setIsGenerating(true);
-    setInsights(null); // Clear previous insights
+    setInsights(null);
+    setChartAnalysis(null);
     try {
       const result = await generateMarketInsights({ marketCategories: selectedMarkets });
-      setInsights(result.marketInsights);
+      setInsights(result.insights);
     } catch (error) {
       console.error("Error generating market insights:", error);
       toast({
@@ -92,6 +97,7 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
   };
   
   const totalLoading = isAnalyzing || isGenerating;
+  const defaultAccordionValue = insights ? insights.map(i => i.category) : [];
 
   return (
     <Card className="w-full flex flex-col min-h-[400px]">
@@ -110,9 +116,27 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
             <Skeleton className="h-4 w-4/5" />
           </div>
         ) : insights ? (
-          <div className="prose prose-sm max-w-none text-foreground whitespace-pre-wrap font-sans">
-            {insights}
-          </div>
+            <Accordion type="multiple" defaultValue={defaultAccordionValue} className="w-full">
+                {insights.map((insight) => (
+                    <AccordionItem value={insight.category} key={insight.category}>
+                    <AccordionTrigger className="text-base font-semibold">{insight.category}</AccordionTrigger>
+                    <AccordionContent className="prose prose-sm max-w-none text-foreground prose-headings:font-semibold prose-headings:text-foreground">
+                        <h4>Primary Thesis</h4>
+                        <p>{insight.thesis}</p>
+                        <h4>Key Drivers</h4>
+                        <p>{insight.drivers}</p>
+                        <h4>Potential Catalysts</h4>
+                        <p>{insight.catalysts}</p>
+                        <h4>Contrarian View</h4>
+                        <p>{insight.contrarianView}</p>
+                    </AccordionContent>
+                    </AccordionItem>
+                ))}
+            </Accordion>
+        ) : chartAnalysis ? (
+            <div className="prose prose-sm max-w-none text-foreground whitespace-pre-wrap font-sans">
+                {chartAnalysis}
+            </div>
         ) : (
           <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-lg h-full">
             <Compass className="h-12 w-12 text-muted-foreground mb-4" />

@@ -116,19 +116,6 @@ export function MarketSandboxChart({ symbol, onSymbolChange }: { symbol: string;
   const [recommendation, setRecommendation] = useState<TradeRecommendation | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  useEffect(() => {
-    const tvWidget = (window as any).tradingview_widget;
-    if (tvWidget) {
-        tvWidget.onready(() => {
-            tvWidget.activeChart().onSymbolChanged().subscribe(null, () => {
-                const newSymbol = tvWidget.activeChart().symbol();
-                onSymbolChange(newSymbol);
-            });
-        });
-    }
-  }, [onSymbolChange]);
-
-
   const handleGenerateRecommendation = async () => {
     setIsAnalyzing(true);
     setRecommendation(null);

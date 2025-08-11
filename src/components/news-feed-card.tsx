@@ -50,6 +50,8 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
   const { toast } = useToast();
 
+  const marketQuery = selectedMarkets.join(',');
+
   React.useEffect(() => {
     const fetchNews = async () => {
       if (selectedMarkets.length === 0) {
@@ -94,7 +96,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
 
     const timer = setTimeout(fetchNews, 500);
     return () => clearTimeout(timer);
-  }, [selectedMarkets, toast]);
+  }, [marketQuery, onArticlesFetched]);
 
   const handleArticleClick = (article: NewsArticle) => {
     setSelectedArticle(article);

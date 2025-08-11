@@ -53,19 +53,36 @@ async function fetchFromFinnhub(endpoint: string, params: Record<string, string>
       console.error(`Finnhub API request failed with status: ${response.status}`, errorText);
       throw new Error(`Finnhub API request failed: ${errorText}`);
     }
-    return await response.json();
+    const data = await response.json();
+    // Finnhub sometimes returns an error object with a 200 status code
+    if (data.error) {
+        console.error('Finnhub API returned an error:', data.error);
+        throw new Error(`Finnhub API error: ${data.error}`);
+    }
+    return data;
   } catch (error) {
     console.error('Error fetching from Finnhub API:', error);
-    throw new Error('Failed to fetch data from Finnhub API.');
+    if (error instanceof Error) {
+        throw error;
+    }
+    throw new Error('An unexpected error occurred while fetching from Finnhub.');
   }
 }
 
+function getFormattedDate(date: Date): string {
+    return date.toISOString().split('T')[0];
+}
+
 export async function fetchNewsFromFinnhub(query: string) {
-  return await fetchFromFinnhub('company-news', {
-    symbol: query,
-    from: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 7 days ago
-    to: new Date().toISOString().split('T')[0],
-  }) as Promise<FinnhubNews[] | null>;
+    const toDate = new Date();
+    const fromDate = new Date();
+    fromDate.setDate(toDate.getDate() - 7);
+
+    return await fetchFromFinnhub('company-news', {
+        symbol: query,
+        from: getFormattedDate(fromDate),
+        to: getFormattedDate(toDate),
+    }) as Promise<FinnhubNews[] | null>;
 }
 
 export async function getLatestPrice(symbol: string): Promise<number> {
@@ -79,21 +96,24 @@ export async function getLatestPrice(symbol: string): Promise<number> {
 
 export async function getHistoricalData(symbol: string, resolution: string, count: number): Promise<Candle> {
   const to = Math.floor(Date.now() / 1000);
-  // Estimate 'from' timestamp. This is not perfect due to weekends/holidays but is sufficient for this use case.
   let from;
+
+  // Calculate the 'from' timestamp based on the resolution and count.
+  // This is an estimation; the API will return up to 'count' candles from 'from' to 'to'.
   const now = new Date();
   if (resolution === 'D') {
-    const fromDate = new Date(now.getTime());
-    fromDate.setDate(now.getDate() - count * 1.5); // fetch a bit more to be safe
+    // For daily, estimate by subtracting days. Multiply by 1.5 to account for non-trading days.
+    const fromDate = new Date(now.setDate(now.getDate() - Math.ceil(count * 1.5)));
     from = Math.floor(fromDate.getTime() / 1000);
   } else if (resolution === 'W') {
-    const fromDate = new Date(now.getTime());
-    fromDate.setDate(now.getDate() - count * 7 * 1.5); // fetch a bit more to be safe
-    from = Math.floor(fromDate.getTime() / 1000);
+    // For weekly, estimate by subtracting weeks.
+     const fromDate = new Date(now.setDate(now.getDate() - Math.ceil(count * 7 * 1.5)));
+     from = Math.floor(fromDate.getTime() / 1000);
   } else {
-    from = to - (count * resolutionToSeconds(resolution) * 1.5);
+    // For intraday, calculate based on seconds.
+    const resolutionInSeconds = resolutionToSeconds(resolution);
+    from = to - (count * resolutionInSeconds);
   }
-
 
   const data = await fetchFromFinnhub('stock/candle', {
     symbol,
@@ -102,7 +122,7 @@ export async function getHistoricalData(symbol: string, resolution: string, coun
     to: to.toString(),
   }) as Candle;
 
-  if (data.s !== 'ok' || !data.c) {
+  if (data.s !== 'ok' || !data.c || data.c.length === 0) {
     throw new Error(`Failed to retrieve historical data for ${symbol}. The API may have returned an error, no data, or the symbol is invalid.`);
   }
 
@@ -110,10 +130,13 @@ export async function getHistoricalData(symbol: string, resolution: string, coun
 }
 
 function resolutionToSeconds(resolution: string): number {
-    const numericValue = parseInt(resolution.replace(/[a-zA-Z]/, ''));
-    if (isNaN(numericValue)) return 60; // Default to 1 minute if parsing fails
-    if (resolution.includes('D')) return numericValue * 24 * 60 * 60;
-    if (resolution.includes('W')) return numericValue * 7 * 24 * 60 * 60;
-    // Assuming minutes if no other suffix
-    return numericValue * 60;
+    const numericValue = parseInt(resolution.replace(/\D/g, ''));
+    if (isNaN(numericValue)) return 60; // Default to 1 minute
+
+    switch(resolution.replace(/[0-9]/g, '')) {
+        case 'D': return numericValue * 24 * 60 * 60;
+        case 'W': return numericValue * 7 * 24 * 60 * 60;
+        case 'M': return numericValue * 30 * 24 * 60 * 60; // Approximation
+        default: return numericValue * 60; // Assume minutes
+    }
 }

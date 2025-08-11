@@ -142,7 +142,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
           <CardDescription>AI-curated news from top financial sources.</CardDescription>
         </CardHeader>
         <CardContent className="flex-grow p-0">
-          <ScrollArea className="h-[calc(100vh-18rem)] px-6">
+          <ScrollArea className="h-[calc(100vh-28rem)] px-6">
             {isLoading ? (
                <div className="space-y-4 pt-2">
                 {[...Array(7)].map((_, i) => (
@@ -180,7 +180,7 @@ export function NewsFeedCard({ selectedMarkets, onArticlesFetched }: NewsFeedCar
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center text-center h-[500px]">
+              <div className="flex flex-col items-center justify-center text-center h-full">
                   <Rss className="h-12 w-12 text-muted-foreground mb-4" />
                   <p className="text-lg font-medium">Live News Feed</p>
                   <p className="text-muted-foreground">Select markets in the sidebar to see the latest news.</p>

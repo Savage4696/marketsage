@@ -61,9 +61,9 @@ TradingViewTimelineWidget.displayName = 'TradingViewTimelineWidget';
 
 export function TimelineWidget() {
   // The timeline widget works best with a defined height container.
-  // The NewsFeedCard has a height of ~600px, we match that here.
+  // We give it a substantial height to fill the space next to the news feed.
   return (
-    <div className="h-[600px]">
+    <div className="h-[600px] w-full">
         <TradingViewTimelineWidget />
     </div>
   );

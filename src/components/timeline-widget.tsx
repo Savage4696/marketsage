@@ -60,10 +60,9 @@ const TradingViewTimelineWidget = React.memo(function TradingViewTimelineWidget(
 TradingViewTimelineWidget.displayName = 'TradingViewTimelineWidget';
 
 export function TimelineWidget() {
-  // The timeline widget works best with a defined height container.
-  // We give it a substantial height to fill the space next to the news feed.
+  // This component will now be used inside a container that defines its height.
   return (
-    <div className="h-[600px] w-full">
+    <div className="h-full w-full">
         <TradingViewTimelineWidget />
     </div>
   );

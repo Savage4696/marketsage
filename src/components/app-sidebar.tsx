@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { LayoutDashboard, Flame, Sparkles, Database, Settings, CalendarDays } from 'lucide-react';
+import { LayoutDashboard, Flame, Sparkles, Settings, CalendarDays, Newspaper } from 'lucide-react';
 
 const marketCategories = [
   { id: 'stocks', label: 'Stocks' },
@@ -77,6 +77,12 @@ export default function AppSidebar({
                 <SidebarMenuButton onClick={() => onViewChange('calendar')} isActive={activeView === 'calendar'} tooltip="Economic Calendar">
                     <CalendarDays />
                     <span>Calendar</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onViewChange('stories')} isActive={activeView === 'stories'} tooltip="Top Stories">
+                    <Newspaper />
+                    <span>Top Stories</span>
                 </SidebarMenuButton>
             </SidebarMenuItem>
         </SidebarMenu>

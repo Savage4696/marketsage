@@ -6,7 +6,6 @@ import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import AppSidebar from '@/components/app-sidebar';
 import { DashboardHeader } from '@/components/dashboard-header';
 import { MarketInsightsCard } from '@/components/market-insights-card';
-import { TimelineWidget } from '@/components/timeline-widget';
 import { NewsFeedCard } from '@/components/news-feed-card';
 import { PortfolioCard } from '@/components/portfolio-card';
 import { MarketDataWidget } from '@/components/market-data-widget';
@@ -15,6 +14,7 @@ import { TechnicalAnalysisWidget } from '@/components/technical-analysis-widget'
 import { MarketSandboxChart } from '@/components/market-sandbox-chart';
 import { EconomicCalendar } from '@/components/economic-calendar';
 import type { NewsArticle } from '@/lib/types';
+import { TopStoriesPage } from '@/components/top-stories-page';
 
 
 function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
@@ -38,7 +38,6 @@ function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
             selectedMarkets={selectedMarkets}
             onArticlesFetched={handleArticlesFetched}
           />
-           <TimelineWidget />
         </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
@@ -79,6 +78,7 @@ export default function DashboardPage() {
             {activeView === 'dashboard' && <DashboardView selectedMarkets={selectedMarkets} />}
             {activeView === 'heatmap' && <StockHeatmap />}
             {activeView === 'calendar' && <EconomicCalendar />}
+            {activeView === 'stories' && <TopStoriesPage />}
           </main>
         </SidebarInset>
       </div>

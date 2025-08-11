@@ -22,84 +22,38 @@ const CandleSchema = z.object({
   s: z.string(),
 });
 
-const getAnalysisTimeframesTool = ai.defineTool(
+// A new, consolidated tool to fetch all necessary market data in one go.
+const getMarketAnalysisDataTool = ai.defineTool(
     {
-        name: 'getAnalysisTimeframes',
-        description: 'Determines the higher and lower timeframes to use for multi-timeframe analysis based on a primary timeframe. The goal is to establish a clear analytical hierarchy (e.g., Daily for trend, 4-Hour for setup, 1-Hour for entry).',
+        name: 'getMarketAnalysisData',
+        description: 'Gets all required data for a technical analysis of a symbol: current price, and historical data for Weekly, Daily, and 4-Hour timeframes.',
         inputSchema: z.object({
-            primaryTimeframe: z.string().describe('The primary analysis timeframe, e.g., "D" for Daily, "240" for 4-Hour, "60" for 1-Hour.')
+            symbol: z.string().describe('The financial symbol (e.g., "NASDAQ:AAPL").')
         }),
         outputSchema: z.object({
-            higherTimeframe: z.string().describe('The suggested higher timeframe for establishing overall trend and context (e.g., "W" for Weekly).'),
-            primaryTimeframe: z.string().describe('The primary timeframe for identifying the trade setup.'),
-            lowerTimeframe: z.string().describe('The suggested lower timeframe for fine-tuning the entry point (e.g., "60" for 1-Hour).'),
+            currentPrice: z.number(),
+            weeklyData: CandleSchema,
+            dailyData: CandleSchema,
+            fourHourData: CandleSchema,
         }),
     },
-    async ({ primaryTimeframe }) => {
-        // This logic is now AI-driven for more intelligent timeframe selection.
-        const prompt = `Based on the primary trading timeframe of '${primaryTimeframe}', determine the optimal higher timeframe for trend context and a lower timeframe for entry precision.
-        Follow these rules:
-        - Higher timeframe should be 3-5x the primary.
-        - Lower timeframe should be 1/3 to 1/5 of the primary.
-        - Use standard chart resolutions: 1, 5, 15, 30, 60, 240, D, W, M.
-        - Example: If primary is 'D', higher is 'W' and lower is '240' or '60'.
-        - Example: If primary is '60', higher is '240' and lower is '15'.
-        Return only the JSON object with the keys "higherTimeframe", "primaryTimeframe", and "lowerTimeframe".`;
-        
-        const { output } = await ai.generate({
-            prompt,
-            model: 'googleai/gemini-2.0-flash',
-            output: {
-                format: 'json',
-                schema: z.object({
-                    higherTimeframe: z.string(),
-                    primaryTimeframe: z.string(),
-                    lowerTimeframe: z.string(),
-                })
-            }
-        });
-        
-        if (!output) {
-            throw new Error("AI failed to determine analysis timeframes.");
-        }
-        return { ...output, primaryTimeframe };
+    async ({ symbol }) => {
+        const [currentPrice, weeklyData, dailyData, fourHourData] = await Promise.all([
+            getLatestPrice(symbol),
+            getHistoricalData(symbol, 'W', 100), // ~2 years of weekly data
+            getHistoricalData(symbol, 'D', 200), // ~1 year of daily data
+            getHistoricalData(symbol, '240', 120), // ~2 months of 4-hour data
+        ]);
+        return { currentPrice, weeklyData, dailyData, fourHourData };
     }
 );
 
-// Define the Genkit tool for fetching historical data
-const getHistoricalDataTool = ai.defineTool(
-  {
-    name: 'getHistoricalData',
-    description: 'Get historical candlestick (OHLCV) data for a financial symbol for various timeframes. Use this multiple times for different timeframes.',
-    inputSchema: z.object({
-      symbol: z.string().describe('The financial symbol (e.g., "NASDAQ:AAPL").'),
-      resolution: z.string().describe('The timeframe resolution. Supported values: "1", "5", "15", "30", "60", "D", "W", "M".'),
-      count: z.number().default(200).describe('The number of candles to retrieve, default is 200.'),
-    }),
-    outputSchema: CandleSchema,
-  },
-  async ({ symbol, resolution, count }) => {
-    return await getHistoricalData(symbol, resolution, count);
-  }
-);
-
-// Define the Genkit tool for fetching the latest price
-const getCurrentPriceTool = ai.defineTool(
-  {
-    name: 'getCurrentPrice',
-    description: 'Get the most recent real-time price for a given financial symbol.',
-    inputSchema: z.object({ symbol: z.string() }),
-    outputSchema: z.number(),
-  },
-  async ({ symbol }) => {
-    return await getLatestPrice(symbol);
-  }
-);
 
 const GenerateTradeRecommendationInputSchema = z.object({
   symbol: z.string().describe('The market symbol to analyze (e.g., "NASDAQ:AAPL").'),
-  timeframe: z.string().describe('The primary timeframe for the analysis (e.g., "D", "240", "60").'),
   riskPercent: z.number().min(0.1).max(10).describe('The user-defined maximum risk percentage for the trade.'),
+  // Timeframe is now determined by the flow, not user input, for consistency.
+  timeframe: z.string().describe('The primary timeframe for the analysis (e.g., "D", "240", "60"). This is noted but the analysis will use W, D, and 240 timeframes.'),
 });
 
 const TradeRecommendationSchema = z.object({
@@ -115,38 +69,38 @@ const TradeRecommendationSchema = z.object({
 // Define the main prompt for the AI
 const tradeRecommendationPrompt = ai.definePrompt({
   name: 'tradeRecommendationPrompt',
-  tools: [getCurrentPriceTool, getHistoricalDataTool, getAnalysisTimeframesTool],
+  tools: [getMarketAnalysisDataTool],
   input: { schema: GenerateTradeRecommendationInputSchema },
   output: { schema: TradeRecommendationSchema },
   prompt: `
-    You are a prudent and experienced technical strategist. Your primary goal is to identify high-probability trade setups while prioritizing risk management. A 'HOLD' recommendation is a critical and valid strategy when market conditions are unclear or risky.
+    You are a prudent and experienced technical strategist. Your primary goal is to identify high-probability trade setups using a top-down, multi-timeframe analysis, while prioritizing risk management. A 'HOLD' recommendation is a critical and valid strategy when market conditions are unclear or risky.
 
     **Symbol:** {{{symbol}}}
-    **Primary Timeframe:** {{{timeframe}}}
+    **User's Primary Timeframe:** {{{timeframe}}}
     **Max Risk:** {{{riskPercent}}}%
 
-    **Execution Plan (Chain-of-Thought):**
+    **Execution Plan:**
 
-    1.  **Determine Timeframes:** Call \`getAnalysisTimeframes\` with the primary timeframe '{{{timeframe}}}' to get the higher, primary, and lower timeframes for a multi-timeframe analysis.
+    1.  **Gather All Data:** Call the \`getMarketAnalysisDataTool\` tool once to get the current price and historical data for the Weekly, Daily, and 4-Hour timeframes for {{{symbol}}}.
 
-    2.  **Fetch Data:** Call \`getCurrentPrice\` for the live price. Then, call \`getHistoricalData\` three times to fetch data for the higher, primary, and lower timeframes you determined.
+    2.  **Top-Down Analysis (Internal Monologue):**
+        *   **Weekly Chart (The Trend):** Based on the \`weeklyData\`, what is the long-term, dominant trend? Is it clearly bullish, bearish, or ranging? Identify major, long-term support and resistance zones. This sets the overall context.
+        *   **Daily Chart (The Setup):** Based on the \`dailyData\`, is there a valid trade setup that aligns with the Weekly trend? Look for patterns like consolidations, flags, or pullbacks to key moving averages or support/resistance levels. Are indicators like RSI or MACD confirming this setup?
+        *   **4-Hour Chart (The Entry Trigger):** Based on the \`fourHourData\`, is there a precise entry trigger that confirms the Daily setup? Look for candlestick patterns, a break of a short-term trendline, or an indicator crossover.
 
-    3.  **Analyze the Market (Internal Monologue):**
-        *   **Context (Higher Timeframe):** What is the dominant trend? Is it clearly bullish, bearish, or ranging? Identify major support and resistance zones that could influence the trade.
-        *   **Setup (Primary Timeframe):** Is there a clear, high-probability pattern forming (e.g., consolidation near support, a flag, a breakout)? Are indicators like RSI or MACD confirming the pattern or showing divergence?
-        *   **Trigger (Lower Timeframe):** Is there a specific confirmation for entry? (e.g., a bullish engulfing candle, a break of a micro-trendline). This should confirm the setup from the primary timeframe.
-
-    4.  **Formulate Recommendation:**
-        *   **Signal:** Based on your multi-timeframe analysis, decide 'BUY', 'SELL', or 'HOLD'.
-        *   **If a 'BUY' or 'SELL' signal is clear:**
-            *   **Entry Price:** The current market price or a strategic limit order price.
-            *   **Stop Loss:** Place this at a technically sound level that *invalidates the trade idea*. For a BUY, this is below a key support level. For a SELL, above key resistance.
-            *   **Take Profit:** Target a logical level with at least a 1.5:1 reward-to-risk ratio. Identify the next major support/resistance.
-            *   **Rationale:** Briefly and confidently explain your reasoning. Reference your multi-timeframe analysis. Example: "Bullish trend on Weekly, price consolidating above 50-day MA on Daily, and a breakout confirmed on the 1-hour chart."
-        *   **If conditions are not clear, 'HOLD' is the correct signal:**
+    3.  **Synthesize and Formulate Recommendation:**
+        *   **If all three timeframes align (e.g., Weekly trend is up, Daily has a bullish flag, 4-Hour shows a breakout):** Formulate a 'BUY' signal.
+        *   **If all three timeframes align for a short (e.g., Weekly trend is down, Daily is in a bearish channel, 4-Hour breaks support):** Formulate a 'SELL' signal.
+        *   **If timeframes conflict (e.g., Weekly is bullish but Daily is showing strong bearish divergence):** This is a classic signal for a 'HOLD'. Market conditions are uncertain.
+        *   **For 'BUY'/'SELL':**
+            *   **Entry Price:** Use the \`currentPrice\`.
+            *   **Stop Loss:** Place this at a technically sound level that *invalidates the trade idea* (e.g., below the recent swing low for a BUY).
+            *   **Take Profit:** Target the next logical resistance/support level, ensuring at least a 1.5:1 reward-to-risk ratio.
+        *   **For 'HOLD':**
             *   Set entryPrice, stopLoss, and takeProfit to 0.
-            *   **Rationale:** This is the most important part. Clearly explain *why* you are recommending a HOLD. Example: "Price is caught between major support and resistance on the Daily chart with conflicting RSI and MACD signals on the 4-hour, indicating market indecision. Await a clear break before committing."
-        *   **Confidence:** Score your confidence in the setup (0-100). For a HOLD, this score might reflect the confidence in the *indecision* itself.
+            *   **Rationale:** This is the most important part. Clearly explain *why* you are recommending a HOLD by referencing the conflicting signals between the timeframes. Example: "Recommending HOLD as the Weekly chart shows a strong uptrend, but the Daily chart is forming a bearish reversal pattern near key resistance, indicating indecision."
+
+    4.  **Confidence Score:** Score your confidence in the setup (0-100). For a HOLD, this score reflects the confidence in the *indecision* itself.
 
     Provide your final, actionable recommendation in the required JSON format.
   `,

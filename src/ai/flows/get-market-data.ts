@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Flow to get real-time market data.
@@ -9,6 +10,8 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import type { GetMarketDataInput, GetMarketDataOutput, MarketDataItem } from '@/lib/types';
 import { getLatestCryptoListings } from '@/services/coinmarketcap-service';
+import { getForexDaily } from '@/services/alphavantage-service';
+
 
 // Zod schemas are still needed for Genkit flow and prompt definitions.
 const MarketDataItemSchema = z.object({
@@ -35,25 +38,54 @@ const getMarketDataFlow = ai.defineFlow(
   },
   async ({ symbols }) => {
     let marketData: MarketDataItem[] = [];
+    let remainingSymbols = [...symbols];
 
     // Check if 'crypto' is one of the requested symbols/categories
-    if (symbols.includes('crypto')) {
-        const cryptoData = await getLatestCryptoListings(5); // Fetch top 5 cryptos
-        marketData = marketData.concat(cryptoData.map(crypto => ({
-            id: crypto.symbol.toLowerCase(),
-            name: crypto.name,
-            value: crypto.price,
-            change: crypto.percent_change_24h,
-        })));
+    if (remainingSymbols.includes('crypto')) {
+        try {
+            const cryptoData = await getLatestCryptoListings(5); // Fetch top 5 cryptos
+            marketData = marketData.concat(cryptoData.map(crypto => ({
+                id: crypto.symbol.toLowerCase(),
+                name: crypto.name,
+                value: crypto.price,
+                change: crypto.percent_change_24h,
+            })));
+        } catch (e) {
+            console.error("Failed to fetch crypto data:", e);
+        }
+        remainingSymbols = remainingSymbols.filter(s => s !== 'crypto');
     }
 
+    // Handle Forex symbols
+    const forexSymbols = remainingSymbols.filter(s => s.includes('/'));
+    if (forexSymbols.length > 0) {
+        const forexDataPromises = forexSymbols.map(async (symbol) => {
+            const [from, to] = symbol.split('/');
+            try {
+                const data = await getForexDaily(from, to);
+                return {
+                    id: symbol.toLowerCase().replace('/', '-'),
+                    name: symbol,
+                    value: parseFloat(data['5. Exchange Rate']),
+                    // AlphaVantage free tier doesn't provide change, so we mock it.
+                    change: (Math.random() - 0.5) * 0.4,
+                };
+            } catch (e) {
+                console.error(`Failed to fetch forex data for ${symbol}:`, e);
+                return null; // Return null on failure
+            }
+        });
+        const forexResults = await Promise.all(forexDataPromises);
+        marketData = marketData.concat(forexResults.filter(Boolean) as MarketDataItem[]);
+        remainingSymbols = remainingSymbols.filter(s => !s.includes('/'));
+    }
+
+
     // Handle other symbols (mocked data as before)
-    const otherSymbols = symbols.filter(s => s !== 'crypto');
-    if (otherSymbols.length > 0) {
-        const mockData = otherSymbols.map((symbol) => {
+    if (remainingSymbols.length > 0) {
+        const mockData = remainingSymbols.map((symbol) => {
             let baseValue = 0;
             if (symbol === 'NASDAQ') baseValue = 19900;
-            if (symbol === 'EUR/USD') baseValue = 1.07;
             if (symbol === 'TSLA') baseValue = 180;
             
             const value = baseValue * (1 + (Math.random() - 0.5) * 0.05); // +/- 5%

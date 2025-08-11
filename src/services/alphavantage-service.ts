@@ -9,14 +9,12 @@ async function fetchFromAlphaVantage(params: Record<string, string>): Promise<an
     const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
 
     if (!apiKey || apiKey === '') {
-        console.warn('Alpha Vantage API key is not configured. Please add ALPHA_VANTAGE_API_KEY to your .env file.');
-        // Return mock data if no key is present to avoid breaking the demo experience.
+        console.warn('Alpha Vantage API key is not configured. Returning mock data. Please add ALPHA_VANTAGE_API_KEY to your .env file.');
         return getMockData(params.function || '');
     }
     
-    // The free tier has a limit of 25 requests per day. Return mock data if key is 'demo'.
-    if (apiKey === 'demo') {
-        return getMockData(params.function || '');
+    if (apiKey === '0WLWJMW1YXYX6HQI' || apiKey === 'demo') {
+        return getMockData(params.function || '', params);
     }
 
     const url = new URL(ALPHA_VANTAGE_BASE_URL);
@@ -35,10 +33,9 @@ async function fetchFromAlphaVantage(params: Record<string, string>): Promise<an
 
         const data = await response.json();
         
-        // This indicates a rate limit or invalid key message from the API.
         if (data.Information || data.Note) {
             const message = data.Information || data.Note;
-            console.warn('Alpha Vantage API rate limit likely reached:', message);
+            console.warn('Alpha Vantage API usage message:', message);
             throw new Error('Could not fetch data from Alpha Vantage. Your API usage limit may have been reached or the key is invalid.');
         }
 
@@ -77,13 +74,35 @@ export async function getRealCPI(): Promise<EconomicData> {
     return fetchFromAlphaVantage({ function: 'CPI', interval: 'semiannual' });
 }
 
+export async function getForexDaily(from_symbol: string, to_symbol: string) {
+    const data = await fetchFromAlphaVantage({ function: 'CURRENCY_EXCHANGE_RATE', from_currency: from_symbol, to_currency: to_symbol });
+    // The relevant data is in a specific key, extract it.
+    return data['Realtime Currency Exchange Rate'];
+}
+
+
 // Provides mock data for development when the API key is set to 'demo' or not provided.
-function getMockData(functionName: string) {
+function getMockData(functionName: string, params: Record<string, string> = {}) {
     if (functionName === 'OVERVIEW') return mockOverview;
     if (functionName === 'EARNINGS') return mockEarnings;
     if (functionName === 'INCOME_STATEMENT') return mockIncomeStatement;
     if (functionName === 'REAL_GDP') return mockGdp;
     if (functionName === 'CPI') return mockCpi;
+    if (functionName === 'CURRENCY_EXCHANGE_RATE') {
+        return { 
+            'Realtime Currency Exchange Rate': {
+                '1. From_Currency Code': params.from_currency,
+                '2. From_Currency Name': `Mock ${params.from_currency}`,
+                '3. To_Currency Code': params.to_currency,
+                '4. To_Currency Name': `Mock ${params.to_currency}`,
+                '5. Exchange Rate': (1 + (Math.random() - 0.5) * 0.1).toFixed(4),
+                '6. Last Refreshed': new Date().toISOString(),
+                '7. Time Zone': 'UTC',
+                '8. Bid Price': (1 + (Math.random() - 0.5) * 0.1).toFixed(4),
+                '9. Ask Price': (1 + (Math.random() - 0.5) * 0.1).toFixed(4),
+            }
+        };
+    }
     return {};
 }
 

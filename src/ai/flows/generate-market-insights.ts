@@ -10,6 +10,30 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import type { GenerateMarketInsightsInput, GenerateMarketInsightsOutput } from '@/lib/types';
+import { getLatestCryptoListings } from '@/services/coinmarketcap-service';
+import type { CryptoListing } from '@/services/coinmarketcap-service';
+
+const CryptoListingSchema = z.object({
+  name: z.string(),
+  symbol: z.string(),
+  price: z.number(),
+  percent_change_24h: z.number(),
+});
+
+const getCryptoDataTool = ai.defineTool(
+    {
+        name: 'getCryptoData',
+        description: 'Get the latest market data for top cryptocurrencies, including price and 24-hour change.',
+        inputSchema: z.object({
+          limit: z.number().default(10).describe('The number of cryptocurrencies to fetch.')
+        }),
+        outputSchema: z.array(CryptoListingSchema),
+    },
+    async ({ limit }) => {
+        return await getLatestCryptoListings(limit);
+    }
+);
+
 
 const GenerateMarketInsightsInputSchema = z.object({
   marketCategories: z
@@ -35,11 +59,14 @@ export async function generateMarketInsights(input: GenerateMarketInsightsInput)
 
 const prompt = ai.definePrompt({
   name: 'generateMarketInsightsPrompt',
+  tools: [getCryptoDataTool],
   input: {schema: GenerateMarketInsightsInputSchema},
   output: {schema: GenerateMarketInsightsOutputSchema},
   prompt: `You are a world-class financial analyst AI, similar to one used by top-tier hedge funds. Your audience consists of experienced traders who require sophisticated, data-driven, and actionable insights.
 
   For each of the following market categories, provide a detailed and predictive analysis. Your response must be in the form of a JSON object containing an array of insights.
+
+  **CRITICAL:** If one of the categories is 'crypto', you MUST call the \`getCryptoDataTool\` to get the latest cryptocurrency data to inform your analysis. Use this live data to make your insights timely and relevant.
 
   Market Categories:
   {{#each marketCategories}}

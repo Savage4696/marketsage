@@ -8,3 +8,4 @@ import '@/ai/flows/analyze-news-impact.ts';
 import '@/ai/flows/generate-combined-analysis.ts';
 import '@/ai/flows/generate-trade-recommendation.ts';
 import '@/ai/flows/analyze-chart-image.ts';
+import '@/services/coinmarketcap-service.ts';

@@ -105,3 +105,11 @@ export type AnalyzeChartImageInput = {
 export type AnalyzeChartImageOutput = {
   analysis: string;
 };
+
+// Types for coinmarketcap-service.ts
+export type CryptoListing = {
+  name: string;
+  symbol: string;
+  price: number;
+  percent_change_24h: number;
+};

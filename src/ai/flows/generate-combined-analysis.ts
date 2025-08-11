@@ -74,13 +74,14 @@ const generateCombinedAnalysisFlow = ai.defineFlow(
                 attempts++;
                 if (attempts >= maxAttempts) {
                     console.error(`Final attempt failed for generateCombinedAnalysisFlow. Error:`, error);
-                    throw new Error('Failed to generate analysis after multiple attempts. The AI service may be temporarily unavailable.');
+                    return { analysis: "The AI analysis service is currently unavailable after multiple attempts. Please try again later." };
                 }
                 const delay = initialDelay * (2 ** (attempts - 1));
                 console.warn(`Attempt ${attempts} failed for generateCombinedAnalysisFlow. Retrying in ${delay}ms...`, error);
                 await new Promise(resolve => setTimeout(resolve, delay));
             }
         }
-        throw new Error('Failed to generate combined analysis after multiple retries.');
+        // This should not be reachable due to the return in the catch block, but is here for type safety.
+        return { analysis: "Failed to generate a combined analysis due to an unexpected error." };
     }
 );

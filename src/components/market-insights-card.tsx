@@ -97,7 +97,7 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
   };
   
   const totalLoading = isAnalyzing || isGenerating;
-  const defaultAccordionValue = insights ? insights.map(i => i.category) : [];
+  const defaultAccordionValue = insights && insights.length > 0 ? [insights[0].category] : [];
 
   return (
     <Card className="w-full flex flex-col min-h-[400px]">

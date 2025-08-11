@@ -104,11 +104,11 @@ const GenerateTradeRecommendationInputSchema = z.object({
 
 const TradeRecommendationSchema = z.object({
   signal: z.enum(['BUY', 'SELL', 'HOLD']).describe('The trade signal: BUY, SELL, or HOLD.'),
-  entryPrice: z.number().describe('The suggested entry price for the trade. This could be the current market price or a nearby strategic level.'),
-  stopLoss: z.number().describe('The calculated stop-loss price, placed at a technically sound level to manage risk.'),
-  takeProfit: z.number().describe('The calculated take-profit price, targeting a logical level with a favorable risk/reward ratio.'),
+  entryPrice: z.number().describe('The suggested entry price for the trade. This could be the current market price or a nearby strategic level. Set to 0 for a HOLD signal.'),
+  stopLoss: z.number().describe('The calculated stop-loss price, placed at a technically sound level to manage risk. Set to 0 for a HOLD signal.'),
+  takeProfit: z.number().describe('The calculated take-profit price, targeting a logical level with a favorable risk/reward ratio. Set to 0 for a HOLD signal.'),
   confidence: z.number().min(0).max(100).describe('A confidence score (0-100) in the recommendation.'),
-  rationale: z.string().describe('A concise explanation of the reasoning behind the trade signal and the chosen price levels.'),
+  rationale: z.string().describe('A concise explanation of the reasoning behind the trade signal and the chosen price levels. For a HOLD signal, explain why the market is indecisive or risky.'),
 });
 
 
@@ -119,7 +119,7 @@ const tradeRecommendationPrompt = ai.definePrompt({
   input: { schema: GenerateTradeRecommendationInputSchema },
   output: { schema: TradeRecommendationSchema },
   prompt: `
-    You are a decisive, senior quantitative analyst. Your primary goal is to find a high-probability trade setup. You MUST provide a clear 'BUY' or 'SELL' signal unless the market is unequivocally flat with no discernible patterns. Avoid 'HOLD' unless absolutely necessary.
+    You are a prudent and experienced technical strategist. Your primary goal is to identify high-probability trade setups while prioritizing risk management. A 'HOLD' recommendation is a critical and valid strategy when market conditions are unclear or risky.
 
     **Symbol:** {{{symbol}}}
     **Primary Timeframe:** {{{timeframe}}}
@@ -127,24 +127,28 @@ const tradeRecommendationPrompt = ai.definePrompt({
 
     **Execution Plan (Chain-of-Thought):**
 
-    1.  **Determine Timeframes:** Call \`getAnalysisTimeframes\` with the primary timeframe '{{{timeframe}}}' to get the higher, primary, and lower timeframes.
+    1.  **Determine Timeframes:** Call \`getAnalysisTimeframes\` with the primary timeframe '{{{timeframe}}}' to get the higher, primary, and lower timeframes for a multi-timeframe analysis.
 
-    2.  **Fetch Data:** Call \`getCurrentPrice\` for the live price. Call \`getHistoricalData\` three times for the higher, primary, and lower timeframes.
+    2.  **Fetch Data:** Call \`getCurrentPrice\` for the live price. Then, call \`getHistoricalData\` three times to fetch data for the higher, primary, and lower timeframes you determined.
 
-    3.  **Analyze (Internal Monologue):**
-        *   **Context (Higher Timeframe):** What is the dominant trend? Is it clearly bullish, bearish, or ranging? Identify major support/resistance zones.
-        *   **Setup (Primary Timeframe):** Is there a clear pattern forming (e.g., consolidation near support, a flag, a breakout)? Is the price reacting to a key moving average or FIB level?
-        *   **Trigger (Lower Timeframe):** Is there confirmation for entry? (e.g., a bullish engulfing candle, a break of a micro-trendline). This confirms the setup from the primary timeframe.
+    3.  **Analyze the Market (Internal Monologue):**
+        *   **Context (Higher Timeframe):** What is the dominant trend? Is it clearly bullish, bearish, or ranging? Identify major support and resistance zones that could influence the trade.
+        *   **Setup (Primary Timeframe):** Is there a clear, high-probability pattern forming (e.g., consolidation near support, a flag, a breakout)? Are indicators like RSI or MACD confirming the pattern or showing divergence?
+        *   **Trigger (Lower Timeframe):** Is there a specific confirmation for entry? (e.g., a bullish engulfing candle, a break of a micro-trendline). This should confirm the setup from the primary timeframe.
 
     4.  **Formulate Recommendation:**
-        *   **Signal:** Based on your analysis, decide 'BUY' or 'SELL'. Be decisive. If after your analysis you determine there is no trade, you may select 'HOLD'.
-        *   **Entry Price:** The current market price or a strategic limit order price.
-        *   **Stop Loss:** Place this at a technically sound level that *invalidates the trade idea*. For a BUY, this is below a key support level. For a SELL, above key resistance.
-        *   **Take Profit:** Target a logical level with at least a 1.5:1 reward-to-risk ratio. Identify the next major support/resistance.
-        *   **Rationale:** Briefly and confidently explain your reasoning, referencing your multi-timeframe analysis. Example: "Bullish trend on Weekly, price consolidating above 50-day MA on Daily, and a breakout confirmed on the 1-hour chart."
-        *   **Confidence:** Score your confidence in the setup (0-100).
+        *   **Signal:** Based on your multi-timeframe analysis, decide 'BUY', 'SELL', or 'HOLD'.
+        *   **If a 'BUY' or 'SELL' signal is clear:**
+            *   **Entry Price:** The current market price or a strategic limit order price.
+            *   **Stop Loss:** Place this at a technically sound level that *invalidates the trade idea*. For a BUY, this is below a key support level. For a SELL, above key resistance.
+            *   **Take Profit:** Target a logical level with at least a 1.5:1 reward-to-risk ratio. Identify the next major support/resistance.
+            *   **Rationale:** Briefly and confidently explain your reasoning. Reference your multi-timeframe analysis. Example: "Bullish trend on Weekly, price consolidating above 50-day MA on Daily, and a breakout confirmed on the 1-hour chart."
+        *   **If conditions are not clear, 'HOLD' is the correct signal:**
+            *   Set entryPrice, stopLoss, and takeProfit to 0.
+            *   **Rationale:** This is the most important part. Clearly explain *why* you are recommending a HOLD. Example: "Price is caught between major support and resistance on the Daily chart with conflicting RSI and MACD signals on the 4-hour, indicating market indecision. Await a clear break before committing."
+        *   **Confidence:** Score your confidence in the setup (0-100). For a HOLD, this score might reflect the confidence in the *indecision* itself.
 
-    Provide your final, actionable recommendation in the required JSON format. If you select 'HOLD', all price levels must be 0.
+    Provide your final, actionable recommendation in the required JSON format.
   `,
 });
 

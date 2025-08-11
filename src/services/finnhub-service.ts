@@ -83,11 +83,15 @@ export async function getHistoricalData(symbol: string, resolution: string, coun
   let from;
   const now = new Date();
   if (resolution === 'D') {
-    from = Math.floor(new Date(now.setDate(now.getDate() - count * 1.5)).getTime() / 1000);
+    const fromDate = new Date(now.getTime());
+    fromDate.setDate(now.getDate() - count * 1.5); // fetch a bit more to be safe
+    from = Math.floor(fromDate.getTime() / 1000);
   } else if (resolution === 'W') {
-    from = Math.floor(new Date(now.setDate(now.getDate() - count * 7 * 1.5)).getTime() / 1000);
+    const fromDate = new Date(now.getTime());
+    fromDate.setDate(now.getDate() - count * 7 * 1.5); // fetch a bit more to be safe
+    from = Math.floor(fromDate.getTime() / 1000);
   } else {
-    from = to - (count * resolutionToSeconds(resolution));
+    from = to - (count * resolutionToSeconds(resolution) * 1.5);
   }
 
 
@@ -107,8 +111,9 @@ export async function getHistoricalData(symbol: string, resolution: string, coun
 
 function resolutionToSeconds(resolution: string): number {
     const numericValue = parseInt(resolution.replace(/[a-zA-Z]/, ''));
+    if (isNaN(numericValue)) return 60; // Default to 1 minute if parsing fails
     if (resolution.includes('D')) return numericValue * 24 * 60 * 60;
     if (resolution.includes('W')) return numericValue * 7 * 24 * 60 * 60;
-    // Finnhub doesn't support 'M' directly in this way, use 'W' or 'D'
-    return numericValue * 60; // Assumes minutes otherwise
+    // Assuming minutes if no other suffix
+    return numericValue * 60;
 }

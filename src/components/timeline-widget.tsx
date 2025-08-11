@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes';
 const TradingViewTimelineWidget = React.memo(function TradingViewTimelineWidget() {
   const container = React.useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  const scriptId = `tradingview-timeline-script`;
 
   React.useEffect(() => {
     if (!container.current) return;
@@ -14,8 +15,10 @@ const TradingViewTimelineWidget = React.memo(function TradingViewTimelineWidget(
     // Clear previous widget to prevent duplicates
     container.current.innerHTML = "";
 
-    const scriptId = `tradingview-timeline-script-${Date.now()}`;
-    if (document.getElementById(scriptId)) return;
+    const existingScript = document.getElementById(scriptId);
+    if (existingScript) {
+      existingScript.remove();
+    }
 
     const script = document.createElement("script");
     script.id = scriptId;
@@ -36,14 +39,7 @@ const TradingViewTimelineWidget = React.memo(function TradingViewTimelineWidget(
 
     container.current.appendChild(script);
 
-    return () => {
-        const scriptElement = document.getElementById(scriptId);
-        if (scriptElement) {
-          scriptElement.remove();
-        }
-      };
-
-  }, [theme]);
+  }, [theme, scriptId]);
 
   return (
     <div className="tradingview-widget-container h-full w-full">

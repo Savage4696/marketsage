@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOverviewWidget() {
   const container = React.useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  const scriptId = `tradingview-market-overview-script`;
 
   React.useEffect(() => {
     if (!container.current) return;
@@ -15,8 +16,10 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
     // Clear previous widget to prevent duplicates on theme change
     container.current.innerHTML = "";
 
-    const scriptId = `tradingview-market-overview-script-${Date.now()}`;
-    if(document.getElementById(scriptId)) return;
+    const existingScript = document.getElementById(scriptId);
+    if(existingScript) {
+        existingScript.remove();
+    }
 
     const script = document.createElement("script");
     script.id = scriptId;
@@ -94,14 +97,7 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
 
     container.current.appendChild(script);
 
-    return () => {
-      const scriptElement = document.getElementById(scriptId);
-      if (scriptElement) {
-        scriptElement.remove();
-      }
-    }
-
-  }, [theme]); // Rerun when theme changes
+  }, [theme, scriptId]); // Rerun when theme changes
 
   return (
     <div className="tradingview-widget-container h-full w-full">

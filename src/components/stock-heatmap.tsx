@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -8,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 const TradingViewHeatmapWidget = React.memo(function TradingViewHeatmapWidget() {
   const container = React.useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  const scriptId = `tradingview-heatmap-script`;
 
   React.useEffect(() => {
     if (!container.current) return;
@@ -15,8 +17,10 @@ const TradingViewHeatmapWidget = React.memo(function TradingViewHeatmapWidget() 
     // Clear previous widget to prevent duplicates on theme change
     container.current.innerHTML = "";
 
-    const scriptId = `tradingview-heatmap-script-${Date.now()}`;
-    if (document.getElementById(scriptId)) return;
+    const existingScript = document.getElementById(scriptId);
+    if (existingScript) {
+      existingScript.remove();
+    }
 
     const script = document.createElement("script");
     script.id = scriptId;
@@ -45,13 +49,7 @@ const TradingViewHeatmapWidget = React.memo(function TradingViewHeatmapWidget() 
     script.innerHTML = JSON.stringify(widgetConfig);
     container.current.appendChild(script);
 
-    return () => {
-      const scriptElement = document.getElementById(scriptId);
-      if (scriptElement) {
-        scriptElement.remove();
-      }
-    };
-  }, [theme]); // Rerun when theme changes
+  }, [theme, scriptId]); // Rerun when theme changes
 
   return (
     <div className="tradingview-widget-container h-full w-full">

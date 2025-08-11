@@ -8,14 +8,18 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 const TradingViewEconomicCalendarWidget = React.memo(function TradingViewEconomicCalendarWidget() {
   const container = React.useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  const scriptId = `tradingview-economic-calendar-script`;
 
   React.useEffect(() => {
     if (!container.current) return;
     
+    // Ensure the container is empty before appending the script
     container.current.innerHTML = "";
 
-    const scriptId = `tradingview-economic-calendar-script-${Date.now()}`;
-    if (document.getElementById(scriptId)) return;
+    const existingScript = document.getElementById(scriptId);
+    if (existingScript) {
+        existingScript.remove();
+    }
 
     const script = document.createElement("script");
     script.id = scriptId;
@@ -36,13 +40,7 @@ const TradingViewEconomicCalendarWidget = React.memo(function TradingViewEconomi
     script.innerHTML = JSON.stringify(widgetConfig);
     container.current.appendChild(script);
 
-    return () => {
-      const scriptElement = document.getElementById(scriptId);
-      if (scriptElement) {
-        scriptElement.remove();
-      }
-    };
-  }, [theme]);
+  }, [theme, scriptId]);
 
   return (
     <div className="tradingview-widget-container h-full w-full">

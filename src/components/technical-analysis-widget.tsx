@@ -16,11 +16,10 @@ import { marked } from 'marked';
 const TradingViewTAWidget = memo(function TradingViewTAWidget({ symbol }: { symbol: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  const scriptId = `tv-ta-widget-script-${symbol}`;
 
   useEffect(() => {
     if (!containerRef.current) return;
-
-    const scriptId = `tv-ta-widget-script-${symbol}`;
 
     // Clear previous widget and script to prevent memory leaks and duplicate widgets
     containerRef.current.innerHTML = '';
@@ -49,14 +48,7 @@ const TradingViewTAWidget = memo(function TradingViewTAWidget({ symbol }: { symb
     script.innerHTML = JSON.stringify(config);
     containerRef.current.appendChild(script);
 
-    return () => {
-        const scriptElement = document.getElementById(scriptId);
-        if (scriptElement) {
-          scriptElement.remove();
-        }
-    }
-
-  }, [symbol, theme]);
+  }, [symbol, theme, scriptId]);
 
   return <div ref={containerRef} className="h-full w-full" />;
 });

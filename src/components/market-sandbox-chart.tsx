@@ -37,66 +37,60 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe }:
       }
       
       if (widgetRef.current) {
-        try {
-          widgetRef.current.remove();
-        } catch (error) {
-          // Widget might already be gone
-        }
+        widgetRef.current.remove();
         widgetRef.current = null;
       }
 
       if (containerRef.current) {
           containerRef.current.innerHTML = '';
+          const chartContainer = document.createElement('div');
+          chartContainer.id = chartId;
+          chartContainer.style.width = '100%';
+          chartContainer.style.height = '100%';
+          containerRef.current.appendChild(chartContainer);
+
+          const widgetOptions = {
+            autosize: true,
+            symbol: symbol,
+            interval: timeframe,
+            timezone: "Etc/UTC",
+            theme: theme === 'dark' ? 'dark' : 'light',
+            style: "1",
+            locale: "en",
+            enable_publishing: false,
+            allow_symbol_change: true,
+            container_id: chartId,
+            hide_side_toolbar: false,
+            details: true,
+            hotlist: false,
+            calendar: false,
+            studies: ["RSI", "MACD", "MAExp"],
+          };
+
+          const widget = new (window as any).TradingView.widget(widgetOptions);
+          widgetRef.current = widget;
       }
-
-      const widgetOptions = {
-        autosize: true,
-        symbol: symbol,
-        interval: timeframe,
-        timezone: "Etc/UTC",
-        theme: theme === 'dark' ? 'dark' : 'light',
-        style: "1",
-        locale: "en",
-        enable_publishing: false,
-        allow_symbol_change: true,
-        container_id: chartId,
-        hide_side_toolbar: false,
-        details: true,
-        hotlist: false,
-        calendar: false,
-        studies: ["RSI", "MACD", "MAExp"],
-      };
-
-      const widget = new (window as any).TradingView.widget(widgetOptions);
-      widgetRef.current = widget;
     };
 
-    if (!document.getElementById('tradingview-charting-library-script')) {
-        const script = document.createElement('script');
-        script.id = 'tradingview-charting-library-script';
-        script.src = 'https://s3.tradingview.com/tv.js';
-        script.async = true;
-        script.onload = initializeWidget;
-        document.head.appendChild(script);
+    if (!(window as any).tradingViewWidgetScriptLoaded) {
+      const script = document.createElement('script');
+      script.id = 'tradingview-charting-library-script';
+      script.src = 'https://s3.tradingview.com/tv.js';
+      script.async = true;
+      script.onload = () => {
+        (window as any).tradingViewWidgetScriptLoaded = true;
+        initializeWidget();
+      };
+      document.head.appendChild(script);
     } else {
         initializeWidget();
     }
 
-    return () => {
-      if (widgetRef.current && typeof widgetRef.current.remove === 'function') {
-        try {
-          widgetRef.current.remove();
-          widgetRef.current = null;
-        } catch (error) {
-          // Widget might already be gone
-        }
-      }
-    };
   }, [symbol, timeframe, theme, chartId]); 
 
 
   return (
-      <div id={chartId} ref={containerRef} className="h-full w-full" />
+      <div ref={containerRef} className="h-full w-full" />
   );
 });
 TradingViewWidget.displayName = 'TradingViewWidget';

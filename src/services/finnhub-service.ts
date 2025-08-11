@@ -1,3 +1,4 @@
+
 'use server';
 
 type FinnhubNews = {
@@ -79,7 +80,16 @@ export async function getLatestPrice(symbol: string): Promise<number> {
 export async function getHistoricalData(symbol: string, resolution: string, count: number): Promise<Candle> {
   const to = Math.floor(Date.now() / 1000);
   // Estimate 'from' timestamp. This is not perfect due to weekends/holidays but is sufficient for this use case.
-  const from = to - (count * (resolutionToSeconds(resolution) || 86400));
+  let from;
+  const now = new Date();
+  if (resolution === 'D') {
+    from = Math.floor(new Date(now.setDate(now.getDate() - count * 1.5)).getTime() / 1000);
+  } else if (resolution === 'W') {
+    from = Math.floor(new Date(now.setDate(now.getDate() - count * 7 * 1.5)).getTime() / 1000);
+  } else {
+    from = to - (count * resolutionToSeconds(resolution));
+  }
+
 
   const data = await fetchFromFinnhub('stock/candle', {
     symbol,
@@ -88,8 +98,8 @@ export async function getHistoricalData(symbol: string, resolution: string, coun
     to: to.toString(),
   }) as Candle;
 
-  if (data.s !== 'ok') {
-    throw new Error(`Failed to retrieve historical data for ${symbol}. The API may have returned an error or no data.`);
+  if (data.s !== 'ok' || !data.c) {
+    throw new Error(`Failed to retrieve historical data for ${symbol}. The API may have returned an error, no data, or the symbol is invalid.`);
   }
 
   return data;
@@ -99,6 +109,6 @@ function resolutionToSeconds(resolution: string): number {
     const numericValue = parseInt(resolution.replace(/[a-zA-Z]/, ''));
     if (resolution.includes('D')) return numericValue * 24 * 60 * 60;
     if (resolution.includes('W')) return numericValue * 7 * 24 * 60 * 60;
-    if (resolution.includes('M')) return numericValue * 30 * 24 * 60 * 60; // Approximation
+    // Finnhub doesn't support 'M' directly in this way, use 'W' or 'D'
     return numericValue * 60; // Assumes minutes otherwise
 }

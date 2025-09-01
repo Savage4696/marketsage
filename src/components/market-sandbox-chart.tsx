@@ -69,16 +69,19 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
           hotlist: false,
           calendar: false,
           studies: ["RSI", "MACD", "MAExp"],
+          // The onChartReady callback should be passed as the 'ready' property
+          ready: function() {
+            const widget = widgetRef.current;
+            if (widget) {
+              widget.subscribe('symbol_change', (newSymbolData: any) => {
+                onSymbolChange(newSymbolData.ticker);
+              });
+            }
+          }
         };
 
         const widget = new (window as any).TradingView.widget(widgetOptions);
         widgetRef.current = widget;
-        
-        widget.onChartReady(() => {
-          widget.subscribe('symbol_change', (newSymbolData: any) => {
-            onSymbolChange(newSymbolData.ticker);
-          });
-        });
       };
       
       // Ensure the container has an ID for the widget to mount

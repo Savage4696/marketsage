@@ -4,6 +4,7 @@
 import * as React from 'react';
 import { useTheme } from 'next-themes';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const TradingViewEconomicCalendarWidget = React.memo(function TradingViewEconomicCalendarWidget() {
   const container = React.useRef<HTMLDivElement>(null);
@@ -49,7 +50,7 @@ const TradingViewEconomicCalendarWidget = React.memo(function TradingViewEconomi
 });
 TradingViewEconomicCalendarWidget.displayName = 'TradingViewEconomicCalendarWidget';
 
-export function EconomicCalendar() {
+export function EconomicCalendar({ scriptsLoaded }: { scriptsLoaded: boolean }) {
   return (
     <Card className="w-full h-[calc(100vh-10rem)]">
       <CardHeader>
@@ -57,7 +58,11 @@ export function EconomicCalendar() {
         <CardDescription>Key financial events and indicators from around the world that may impact markets.</CardDescription>
       </CardHeader>
       <CardContent className="h-full p-0">
-        <TradingViewEconomicCalendarWidget />
+        {scriptsLoaded ? (
+          <TradingViewEconomicCalendarWidget />
+        ) : (
+          <Skeleton className="h-full w-full" />
+        )}
       </CardContent>
     </Card>
   );

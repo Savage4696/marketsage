@@ -101,11 +101,11 @@ export default function DashboardPage() {
       case 'dashboard':
         return <DashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
       case 'heatmap':
-        return scriptsLoaded ? <StockHeatmap /> : <Skeleton className="h-[calc(100vh-10rem)] w-full" />;
+        return <StockHeatmap scriptsLoaded={scriptsLoaded} />;
       case 'calendar':
-        return scriptsLoaded ? <EconomicCalendar /> : <Skeleton className="h-[calc(100vh-10rem)] w-full" />;
+        return <EconomicCalendar scriptsLoaded={scriptsLoaded} />;
       case 'stories':
-        return scriptsLoaded ? <TopStoriesPage /> : <Skeleton className="h-[calc(100vh-10rem)] w-full" />;
+        return <TopStoriesPage scriptsLoaded={scriptsLoaded} />;
       case 'elearning':
         return <ElearningPage />;
       default:

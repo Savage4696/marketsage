@@ -4,6 +4,7 @@
 import * as React from 'react';
 import { useTheme } from 'next-themes';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const TradingViewHeatmapWidget = React.memo(function TradingViewHeatmapWidget() {
   const container = React.useRef<HTMLDivElement>(null);
@@ -54,7 +55,7 @@ const TradingViewHeatmapWidget = React.memo(function TradingViewHeatmapWidget() 
 });
 TradingViewHeatmapWidget.displayName = 'TradingViewHeatmapWidget';
 
-export function StockHeatmap() {
+export function StockHeatmap({ scriptsLoaded }: { scriptsLoaded: boolean }) {
   return (
     <Card className="w-full h-[calc(100vh-10rem)]">
       <CardHeader>
@@ -62,7 +63,11 @@ export function StockHeatmap() {
         <CardDescription>Visualize the performance of the S&P 500, grouped by sector.</CardDescription>
       </CardHeader>
       <CardContent className="h-full p-0">
-        <TradingViewHeatmapWidget />
+        {scriptsLoaded ? (
+          <TradingViewHeatmapWidget />
+        ) : (
+          <Skeleton className="h-full w-full" />
+        )}
       </CardContent>
     </Card>
   );

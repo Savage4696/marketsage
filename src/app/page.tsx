@@ -14,6 +14,7 @@ import { MarketSandboxChart } from '@/components/market-sandbox-chart';
 import { EconomicCalendar } from '@/components/economic-calendar';
 import type { NewsArticle } from '@/lib/types';
 import { TopStoriesPage } from '@/components/top-stories-page';
+import { ElearningPage } from '@/components/e-learning-page';
 
 
 function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
@@ -59,6 +60,23 @@ export default function DashboardPage() {
   const [activeView, setActiveView] = React.useState('dashboard');
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
   
+  const renderContent = () => {
+    switch(activeView) {
+      case 'dashboard':
+        return <DashboardView selectedMarkets={selectedMarkets} />;
+      case 'heatmap':
+        return <StockHeatmap />;
+      case 'calendar':
+        return <EconomicCalendar />;
+      case 'stories':
+        return <TopStoriesPage />;
+      case 'elearning':
+        return <ElearningPage />;
+      default:
+        return <DashboardView selectedMarkets={selectedMarkets} />;
+    }
+  }
+  
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-background">
@@ -71,10 +89,7 @@ export default function DashboardPage() {
         <SidebarInset className="flex-1">
           <DashboardHeader />
           <main className="p-4 sm:p-6 lg:p-8 space-y-6">
-            {activeView === 'dashboard' && <DashboardView selectedMarkets={selectedMarkets} />}
-            {activeView === 'heatmap' && <StockHeatmap />}
-            {activeView === 'calendar' && <EconomicCalendar />}
-            {activeView === 'stories' && <TopStoriesPage />}
+            {renderContent()}
           </main>
         </SidebarInset>
       </div>

@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { LayoutDashboard, Flame, Sparkles, Settings, CalendarDays, Newspaper } from 'lucide-react';
+import { LayoutDashboard, Flame, Sparkles, Settings, CalendarDays, Newspaper, BookOpen } from 'lucide-react';
 
 const marketCategories = [
   { id: 'stocks', label: 'Stocks' },
@@ -48,6 +48,8 @@ export default function AppSidebar({
       }
     }
   };
+
+  const isDashboardRelatedView = ['dashboard', 'heatmap', 'calendar', 'stories'].includes(activeView);
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
@@ -85,6 +87,12 @@ export default function AppSidebar({
                     <span>Top Stories</span>
                 </SidebarMenuButton>
             </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onViewChange('elearning')} isActive={activeView === 'elearning'} tooltip="E-Learning Hub">
+                    <BookOpen />
+                    <span>E-Learning</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
         </SidebarMenu>
 
         <SidebarSeparator />
@@ -92,25 +100,31 @@ export default function AppSidebar({
         <SidebarGroup>
           <SidebarGroupLabel>Markets</SidebarGroupLabel>
           <SidebarGroupContent>
-            {activeView === 'dashboard' ? (
-              <div className="space-y-3">
-                {marketCategories.map((market) => (
-                  <div key={market.id} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={market.id}
-                      checked={selectedMarkets?.includes(market.id)}
-                      onCheckedChange={(checked) => handleCheckboxChange(market.id, !!checked)}
-                      disabled={!onSelectionChange}
-                    />
-                    <Label htmlFor={market.id} className="font-normal text-sm">
-                      {market.label}
-                    </Label>
+            {isDashboardRelatedView ? (
+              activeView === 'dashboard' ? (
+                <div className="space-y-3">
+                  {marketCategories.map((market) => (
+                    <div key={market.id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={market.id}
+                        checked={selectedMarkets?.includes(market.id)}
+                        onCheckedChange={(checked) => handleCheckboxChange(market.id, !!checked)}
+                        disabled={!onSelectionChange}
+                      />
+                      <Label htmlFor={market.id} className="font-normal text-sm">
+                        {market.label}
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                  <div className="text-xs text-muted-foreground px-2 text-center group-data-[collapsible=icon]:hidden">
+                      Market selection only applies to the Dashboard view.
                   </div>
-                ))}
-              </div>
+              )
             ) : (
                 <div className="text-xs text-muted-foreground px-2 text-center group-data-[collapsible=icon]:hidden">
-                    Market selection only applies to the Dashboard view.
+                    No market filters for this view.
                 </div>
             )}
           </SidebarGroupContent>

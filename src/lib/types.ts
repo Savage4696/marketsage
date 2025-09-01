@@ -199,3 +199,19 @@ export type GenerateFinancialReportInput = {
 export type GenerateFinancialReportOutput = {
   report: string;
 };
+
+// Types for get-learning-videos.ts (new)
+export type LearningVideo = {
+  id: string;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+};
+
+export type GetLearningVideosInput = {
+  topic: string;
+};
+
+export type GetLearningVideosOutput = {
+  videos: LearningVideo[];
+};

@@ -5,29 +5,13 @@ import * as React from 'react';
 import { useTheme } from 'next-themes';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
-// Memoized TradingView widget to prevent re-renders and script duplication
 const TradingViewHeatmapWidget = React.memo(function TradingViewHeatmapWidget() {
   const container = React.useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const scriptId = `tradingview-heatmap-script`;
 
   React.useEffect(() => {
-    if (!container.current) return;
+    if (!container.current || typeof (window as any).TradingView === 'undefined') return;
     
-    // Clear previous widget to prevent duplicates on theme change
-    container.current.innerHTML = "";
-
-    const existingScript = document.getElementById(scriptId);
-    if (existingScript) {
-      existingScript.remove();
-    }
-
-    const script = document.createElement("script");
-    script.id = scriptId;
-    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js";
-    script.type = "text/javascript";
-    script.async = true;
-
     const widgetConfig = {
         "dataSource": "SPX500",
         "blockSize": "market_cap_basic",
@@ -45,11 +29,17 @@ const TradingViewHeatmapWidget = React.memo(function TradingViewHeatmapWidget() 
         "width": "100%",
         "height": "100%"
     };
-
+    
+    const script = document.createElement("script");
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js";
+    script.type = "text/javascript";
+    script.async = true;
     script.innerHTML = JSON.stringify(widgetConfig);
+
+    container.current.innerHTML = "";
     container.current.appendChild(script);
 
-  }, [theme, scriptId]); // Rerun when theme changes
+  }, [theme]);
 
   return (
     <div className="tradingview-widget-container h-full w-full">

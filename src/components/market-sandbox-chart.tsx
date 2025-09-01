@@ -41,68 +41,51 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
   const { theme } = useTheme();
 
   useEffect(() => {
-    const initializeWidget = () => {
-      if (!containerRef.current || typeof (window as any).TradingView === 'undefined') {
-        return;
-      }
-      
-      if (widgetRef.current) {
-        widgetRef.current.remove();
-        widgetRef.current = null;
-      }
+      const initializeWidget = () => {
+        if (!containerRef.current || typeof (window as any).TradingView === 'undefined') {
+          return;
+        }
 
-      if (containerRef.current) {
-          containerRef.current.innerHTML = '';
-          const chartContainer = document.createElement('div');
-          chartContainer.id = chartId;
-          chartContainer.style.width = '100%';
-          chartContainer.style.height = '100%';
-          containerRef.current.appendChild(chartContainer);
+        if (widgetRef.current) {
+          widgetRef.current.remove();
+          widgetRef.current = null;
+        }
+        
+        containerRef.current.innerHTML = '';
+        
+        const widgetOptions = {
+          autosize: true,
+          symbol: symbol,
+          interval: timeframe,
+          timezone: "Etc/UTC",
+          theme: theme === 'dark' ? 'dark' : 'light',
+          style: "1",
+          locale: "en",
+          enable_publishing: false,
+          allow_symbol_change: true,
+          container_id: containerRef.current.id,
+          hide_side_toolbar: false,
+          details: true,
+          hotlist: false,
+          calendar: false,
+          studies: ["RSI", "MACD", "MAExp"],
+        };
 
-          const widgetOptions = {
-            autosize: true,
-            symbol: symbol,
-            interval: timeframe,
-            timezone: "Etc/UTC",
-            theme: theme === 'dark' ? 'dark' : 'light',
-            style: "1",
-            locale: "en",
-            enable_publishing: false,
-            allow_symbol_change: true,
-            container_id: chartId,
-            hide_side_toolbar: false,
-            details: true,
-            hotlist: false,
-            calendar: false,
-            studies: ["RSI", "MACD", "MAExp"],
-            // The ready callback is the correct way to handle post-load events
-            ready: (callback: any) => {
-                 widgetRef.current.onChartReady(() => {
-                    widgetRef.current.subscribe('symbol_change', (newSymbolData: any) => {
-                        onSymbolChange(newSymbolData.ticker);
-                    });
-                });
-            },
-          };
-
-          const widget = new (window as any).TradingView.widget(widgetOptions);
-          widgetRef.current = widget;
-      }
-    };
-
-    if (!(window as any).tradingViewWidgetScriptLoaded) {
-      const script = document.createElement('script');
-      script.id = 'tradingview-charting-library-script';
-      script.src = 'https://s3.tradingview.com/tv.js';
-      script.async = true;
-      script.onload = () => {
-        (window as any).tradingViewWidgetScriptLoaded = true;
-        initializeWidget();
+        const widget = new (window as any).TradingView.widget(widgetOptions);
+        widgetRef.current = widget;
+        
+        widget.onChartReady(() => {
+          widget.subscribe('symbol_change', (newSymbolData: any) => {
+            onSymbolChange(newSymbolData.ticker);
+          });
+        });
       };
-      document.head.appendChild(script);
-    } else {
-        initializeWidget();
-    }
+      
+      // Ensure the container has an ID for the widget to mount
+      if(containerRef.current) {
+        containerRef.current.id = chartId;
+      }
+      initializeWidget();
 
   }, [symbol, timeframe, theme, chartId, onSymbolChange]); 
 

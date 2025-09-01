@@ -7,24 +7,9 @@ import { useTheme } from 'next-themes';
 const TradingViewTimelineWidget = React.memo(function TradingViewTimelineWidget() {
   const container = React.useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
-  const scriptId = `tradingview-timeline-script`;
 
   React.useEffect(() => {
-    if (!container.current) return;
-
-    // Clear previous widget to prevent duplicates
-    container.current.innerHTML = "";
-
-    const existingScript = document.getElementById(scriptId);
-    if (existingScript) {
-      existingScript.remove();
-    }
-
-    const script = document.createElement("script");
-    script.id = scriptId;
-    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-timeline.js";
-    script.type = "text/javascript";
-    script.async = true;
+    if (!container.current || typeof (window as any).TradingView === 'undefined') return;
 
     const widgetConfig = {
       "displayMode": "regular",
@@ -35,11 +20,17 @@ const TradingViewTimelineWidget = React.memo(function TradingViewTimelineWidget(
       "width": "100%",
       "height": "100%"
     };
+    
+    const script = document.createElement("script");
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-timeline.js";
+    script.type = "text/javascript";
+    script.async = true;
     script.innerHTML = JSON.stringify(widgetConfig);
 
+    container.current.innerHTML = "";
     container.current.appendChild(script);
 
-  }, [theme, scriptId]);
+  }, [theme]);
 
   return (
     <div className="tradingview-widget-container h-full w-full">
@@ -56,7 +47,6 @@ const TradingViewTimelineWidget = React.memo(function TradingViewTimelineWidget(
 TradingViewTimelineWidget.displayName = 'TradingViewTimelineWidget';
 
 export function TimelineWidget() {
-  // This component will now be used inside a container that defines its height.
   return (
     <div className="h-full w-full">
         <TradingViewTimelineWidget />

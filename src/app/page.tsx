@@ -15,9 +15,9 @@ import { EconomicCalendar } from '@/components/economic-calendar';
 import type { NewsArticle } from '@/lib/types';
 import { TopStoriesPage } from '@/components/top-stories-page';
 import { ElearningPage } from '@/components/e-learning-page';
+import { Skeleton } from '@/components/ui/skeleton';
 
-
-function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
+function DashboardView({ selectedMarkets, scriptsLoaded }: { selectedMarkets: string[], scriptsLoaded: boolean }) {
   const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
   const [fetchedArticles, setFetchedArticles] = React.useState<NewsArticle[]>([]);
   
@@ -42,14 +42,20 @@ function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
         <div className="lg:col-span-5 space-y-6">
-          <MarketSandboxChart
-            symbol={chartSymbol}
-          />
+          {scriptsLoaded ? (
+            <MarketSandboxChart symbol={chartSymbol} />
+          ) : (
+            <Skeleton className="h-[700px] w-full" />
+          )}
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
         <PortfolioCard />
-        <MarketDataWidget />
+        {scriptsLoaded ? (
+          <MarketDataWidget />
+        ) : (
+          <Skeleton className="h-[650px] w-full" />
+        )}
       </div>
     </>
   );
@@ -59,21 +65,51 @@ function DashboardView({ selectedMarkets }: { selectedMarkets: string[] }) {
 export default function DashboardPage() {
   const [activeView, setActiveView] = React.useState('dashboard');
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
+  const [scriptsLoaded, setScriptsLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const SCRIPT_ID = 'tradingview-widget-script';
+      const existingScript = document.getElementById(SCRIPT_ID);
+      
+      if (!existingScript) {
+        const script = document.createElement('script');
+        script.id = SCRIPT_ID;
+        script.src = 'https://s3.tradingview.com/tv.js';
+        script.async = true;
+        script.onload = () => {
+            setScriptsLoaded(true);
+        };
+        script.onerror = () => {
+            console.error('Failed to load TradingView script.');
+        };
+        document.head.appendChild(script);
+      } else {
+        // If script tag exists, check if TradingView object is available
+        const checkTV = setInterval(() => {
+            if ((window as any).TradingView) {
+                setScriptsLoaded(true);
+                clearInterval(checkTV);
+            }
+        }, 100);
+      }
+    }
+  }, []);
   
   const renderContent = () => {
     switch(activeView) {
       case 'dashboard':
-        return <DashboardView selectedMarkets={selectedMarkets} />;
+        return <DashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
       case 'heatmap':
-        return <StockHeatmap />;
+        return scriptsLoaded ? <StockHeatmap /> : <Skeleton className="h-[calc(100vh-10rem)] w-full" />;
       case 'calendar':
-        return <EconomicCalendar />;
+        return scriptsLoaded ? <EconomicCalendar /> : <Skeleton className="h-[calc(100vh-10rem)] w-full" />;
       case 'stories':
-        return <TopStoriesPage />;
+        return scriptsLoaded ? <TopStoriesPage /> : <Skeleton className="h-[calc(100vh-10rem)] w-full" />;
       case 'elearning':
         return <ElearningPage />;
       default:
-        return <DashboardView selectedMarkets={selectedMarkets} />;
+        return <DashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
     }
   }
   

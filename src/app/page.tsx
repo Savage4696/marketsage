@@ -16,6 +16,7 @@ import type { NewsArticle } from '@/lib/types';
 import { TopStoriesPage } from '@/components/top-stories-page';
 import { ElearningPage } from '@/components/e-learning-page';
 import { Skeleton } from '@/components/ui/skeleton';
+import { WelcomeMessage } from '@/components/welcome-message';
 
 function DashboardView({ selectedMarkets, scriptsLoaded }: { selectedMarkets: string[], scriptsLoaded: boolean }) {
   const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
@@ -27,6 +28,7 @@ function DashboardView({ selectedMarkets, scriptsLoaded }: { selectedMarkets: st
 
   return (
     <>
+      <WelcomeMessage />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <MarketInsightsCard

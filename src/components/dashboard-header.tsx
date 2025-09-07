@@ -17,38 +17,10 @@ import { Bell, Search, User, LifeBuoy, LogOut, Settings as SettingsIcon } from '
 import { Input } from '@/components/ui/input';
 import { SettingsDialog } from '@/components/settings-dialog';
 
-const dailyQuotes = [
-  "The stock market is a device for transferring money from the impatient to the patient.",
-  "In investing, what is comfortable is rarely profitable.",
-  "The four most dangerous words in investing are: 'This time it's different.'",
-  "An investment in knowledge pays the best interest.",
-  "Risk comes from not knowing what you're doing.",
-  "The goal of a successful trader is to make the best trades. Money is secondary.",
-  "It's not whether you're right or wrong that's important, but how much money you make when you're right and how much you lose when you're wrong.",
-];
-
 export function DashboardHeader() {
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
   const [settingsTab, setSettingsTab] = React.useState('profile');
-  const [greeting, setGreeting] = React.useState('');
-  const [quote, setQuote] = React.useState('');
-
-  React.useEffect(() => {
-    const date = new Date();
-    const hours = date.getHours();
-
-    if (hours < 12) {
-      setGreeting('Good morning');
-    } else if (hours < 18) {
-      setGreeting('Good afternoon');
-    } else {
-      setGreeting('Good evening');
-    }
-
-    const dayOfYear = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24);
-    setQuote(dailyQuotes[dayOfYear % dailyQuotes.length]);
-  }, []);
-
+  
   const openSettings = (tab: string) => {
     setSettingsTab(tab);
     setIsSettingsOpen(true);
@@ -68,12 +40,6 @@ export function DashboardHeader() {
           />
         </div>
         
-        <div className="hidden md:flex flex-col items-start leading-tight">
-          <p className="font-semibold text-sm">{greeting}</p>
-          <p className="text-xs text-muted-foreground italic">"{quote}"</p>
-        </div>
-
-
         <div className="flex items-center gap-4 ml-auto">
           <Button variant="ghost" size="icon" className="rounded-full">
             <Bell className="h-5 w-5" />

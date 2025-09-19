@@ -9,7 +9,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import type { GenerateTradeRecommendationInput, TradeRecommendation } from '@/lib/types';
-import { getLatestPrice, getHistoricalData } from '@/services/finnhub-service';
+import { getHistoricalData, getLatestPrice } from '@/services/market-data-service';
 import type { Candle } from '@/services/finnhub-service';
 
 // Zod schema for historical data to ensure type safety in the tool's output
@@ -121,14 +121,14 @@ const generateTradeRecommendationFlow = ai.defineFlow(
     } catch (error) {
       console.error("Error in generateTradeRecommendationFlow:", error);
       // Check for specific API access error message
-      if (error instanceof Error && error.message.includes("You don't have access to this resource")) {
+      if (error instanceof Error && (error.message.includes("You don't have access to this resource") || error.message.includes("Failed to fetch historical data from all providers")) ) {
         return {
           signal: 'HOLD',
           entryPrice: 0,
           stopLoss: 0,
           takeProfit: 0,
           confidence: 20,
-          rationale: "Could not retrieve historical data for analysis. The current API key may not have access to this symbol or timeframe. Please try a different asset or timeframe."
+          rationale: "Could not retrieve complete historical data for analysis. The API providers may not have access to this symbol or timeframe. Please try a different asset or timeframe."
         };
       }
       // Re-throw other errors

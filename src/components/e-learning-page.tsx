@@ -8,8 +8,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { getLearningVideos } from '@/ai/flows/get-learning-videos';
 import type { LearningVideo } from '@/lib/types';
-import { GraduationCap, PlayCircle, Lightbulb } from 'lucide-react';
+import { GraduationCap, PlayCircle, Lightbulb, Search } from 'lucide-react';
 import Image from 'next/image';
+import { Input } from '@/components/ui/input';
 
 const learningTopics = [
   {
@@ -75,17 +76,25 @@ const VideoSkeleton = () => (
 );
 
 export function ElearningPage() {
-  const [selectedTopic, setSelectedTopic] = React.useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [activeSearch, setActiveSearch] = React.useState('');
   const [videos, setVideos] = React.useState<VideoWithReasoning[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
 
-  const handleFetchVideos = async (topic: string) => {
-    setSelectedTopic(topic);
+  const handleFetchVideos = async (query: string) => {
+    if (!query) {
+        toast({
+            variant: 'destructive',
+            title: 'Search query cannot be empty.',
+        });
+        return;
+    }
+    setActiveSearch(query);
     setIsLoading(true);
     setVideos([]);
     try {
-      const result = await getLearningVideos({ topic });
+      const result = await getLearningVideos({ topic: query });
       setVideos(result.videos);
     } catch (error) {
       console.error('Failed to fetch learning videos:', error);
@@ -98,38 +107,61 @@ export function ElearningPage() {
       setIsLoading(false);
     }
   };
+  
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleFetchVideos(searchQuery);
+  }
 
   return (
     <div className="space-y-8">
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight">Trader's E-Learning Hub</h1>
-        <p className="text-muted-foreground mt-2">AI-curated video content to sharpen your trading skills.</p>
+        <p className="text-muted-foreground mt-2">Your AI-powered video search engine for trading skills.</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Select a Topic</CardTitle>
-          <CardDescription>Choose a category to get AI-recommended videos from YouTube.</CardDescription>
+          <CardTitle>Search for a Trading Topic</CardTitle>
+          <CardDescription>Enter any topic below (e.g., "candlestick patterns" or "options trading for beginners") to get AI-curated videos.</CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {learningTopics.map((topic) => (
-            <Button
-              key={topic.title}
-              variant={selectedTopic === topic.query ? 'default' : 'outline'}
-              onClick={() => handleFetchVideos(topic.query)}
-              disabled={isLoading}
-              className="h-auto text-left flex flex-col items-start p-4"
-            >
-              <span className="font-semibold">{topic.title}</span>
-              <span className="text-xs font-normal text-muted-foreground mt-1">{topic.description}</span>
-            </Button>
-          ))}
+        <CardContent>
+            <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row items-center gap-2">
+                <Input 
+                    type="search"
+                    placeholder="Search for topics like 'day trading strategies'..."
+                    className="flex-grow"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
+                    <Search className="mr-2 h-4 w-4" />
+                    Search Videos
+                </Button>
+            </form>
+            <div className="flex flex-wrap gap-2 mt-4">
+                <span className="text-sm text-muted-foreground mt-1">Suggestions:</span>
+                {learningTopics.map(topic => (
+                    <Button 
+                        key={topic.title} 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={() => {
+                            setSearchQuery(topic.query);
+                            handleFetchVideos(topic.query);
+                        }}
+                        disabled={isLoading}
+                    >
+                        {topic.title}
+                    </Button>
+                ))}
+            </div>
         </CardContent>
       </Card>
 
-      {selectedTopic && (
+      {activeSearch && (
         <div>
-          <h2 className="text-2xl font-semibold mb-4">Top Video Recommendations</h2>
+          <h2 className="text-2xl font-semibold mb-4">Top Recommendations for "{activeSearch}"</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {isLoading ? (
               <>
@@ -143,7 +175,7 @@ export function ElearningPage() {
               <div className="col-span-3 text-center py-16">
                  <GraduationCap className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                  <p className="font-semibold">No Videos Found</p>
-                 <p className="text-muted-foreground">The AI couldn't find suitable videos for this topic. Please try another one.</p>
+                 <p className="text-muted-foreground">The AI couldn't find suitable videos for this topic. Please try another search term.</p>
               </div>
             )}
           </div>

@@ -9,7 +9,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { searchYouTubeVideos } from '@/services/youtube-service';
-import type { GetLearningVideosInput, GetLearningVideosOutput, LearningVideo } from '@/lib/types';
+import type { GetLearningVideosInput, LearningVideo } from '@/lib/types';
 
 // Define the schema for a single video from the YouTube service
 const YouTubeVideoSchema = z.object({
@@ -17,6 +17,15 @@ const YouTubeVideoSchema = z.object({
   title: z.string(),
   description: z.string(),
   thumbnailUrl: z.string().url(),
+});
+
+// Define the output schema for the main flow, now including the reasoning
+const GetLearningVideosOutputSchema = z.object({
+  videos: z.array(
+    YouTubeVideoSchema.extend({
+      reasoning: z.string().describe('A brief explanation of why this video was chosen.'),
+    })
+  ).describe('A curated list of the top 3 videos for the given topic.'),
 });
 
 // Tool to get videos from YouTube
@@ -30,21 +39,14 @@ const getYouTubeVideosTool = ai.defineTool(
     outputSchema: z.array(YouTubeVideoSchema),
   },
   async ({ query }) => {
+    // The searchYouTubeVideos service now returns the correct format
     return searchYouTubeVideos(query);
   }
 );
 
-// Define the input and output schemas for the main flow
+// Define the input schema for the main flow
 const GetLearningVideosInputSchema = z.object({
   topic: z.string().describe('The educational topic for traders (e.g., "Trading Psychology", "Technical Analysis").'),
-});
-
-const GetLearningVideosOutputSchema = z.object({
-  videos: z.array(
-    YouTubeVideoSchema.extend({
-      reasoning: z.string().describe('A brief explanation of why this video was chosen.'),
-    })
-  ).describe('A curated list of the top 3 videos for the given topic.'),
 });
 
 // The prompt to instruct the AI on how to curate the videos
@@ -79,11 +81,11 @@ const getLearningVideosFlow = ai.defineFlow(
     if (!output) {
       throw new Error('The AI failed to curate learning videos.');
     }
-    // The prompt now returns the full output object, so we adjust here
     return output;
   }
 );
 
+// Exported wrapper function
 export async function getLearningVideos(input: GetLearningVideosInput): Promise<GetLearningVideosOutput> {
   return getLearningVideosFlow(input);
 }

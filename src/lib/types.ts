@@ -200,12 +200,13 @@ export type GenerateFinancialReportOutput = {
   report: string;
 };
 
-// Types for get-learning-videos.ts (new)
+// Types for get-learning-videos.ts
 export type LearningVideo = {
   id: string;
   title: string;
   description: string;
   thumbnailUrl: string;
+  reasoning?: string; // Optional reasoning from the AI
 };
 
 export type GetLearningVideosInput = {

@@ -2,10 +2,11 @@
 'use server';
 
 import { google } from 'googleapis';
+import type { LearningVideo } from '@/lib/types';
 
 const youtube = google.youtube('v3');
 
-export async function searchYouTubeVideos(query: string, maxResults: number = 10) {
+export async function searchYouTubeVideos(query: string, maxResults: number = 10): Promise<LearningVideo[]> {
   const apiKey = process.env.YOUTUBE_API_KEY;
 
   if (!apiKey) {
@@ -31,19 +32,20 @@ export async function searchYouTubeVideos(query: string, maxResults: number = 10
       id: item.id?.videoId || '',
       title: item.snippet?.title || 'No Title',
       description: item.snippet?.description || 'No Description',
-      thumbnailUrl: item.snippet?.thumbnails?.high?.url || '',
+      thumbnailUrl: item.snippet?.thumbnails?.high?.url || 'https://placehold.co/480x360',
     }));
   } catch (error) {
     console.error('Error fetching from YouTube API:', error);
-    // You might want to throw an error or return a specific error message
-    // For now, we'll return an empty array to prevent crashes.
-    return [];
+    // For now, we'll return mock data on error to prevent crashes during development
+    // In production, you might want to throw an error or return an empty array.
+    console.warn('Returning mock YouTube data due to API error.');
+    return getMockYouTubeData(query);
   }
 }
 
-// Mock data for development when API key is not available
-function getMockYouTubeData(query: string) {
-    console.log(`Returning mock YouTube data for query: ${query}`);
+// Mock data for development when API key is not available or an error occurs.
+function getMockYouTubeData(query: string): LearningVideo[] {
+    console.log(`Returning mock YouTube data for query: "${query}"`);
     return [
         {
             id: 'e63O3i_gC-M',

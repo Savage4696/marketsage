@@ -21,7 +21,8 @@ export async function getLatestPrice(symbol: string): Promise<number> {
     try {
         return await getFinnhubLatestPrice(symbol);
     } catch (error) {
-        console.error(`market-data-service: Failed to get latest price for ${symbol} from any provider.`, error);
+        console.error(`market-data-service: Failed to get latest price for ${symbol} from Finnhub.`, error);
+        // We could add another provider here as a fallback in the future.
         throw new Error(`Failed to retrieve real-time price data for symbol: ${symbol}.`);
     }
 }

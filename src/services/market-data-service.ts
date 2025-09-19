@@ -3,6 +3,7 @@
 
 import { getHistoricalData as getFinnhubHistoricalData, getLatestPrice as getFinnhubLatestPrice } from './finnhub-service';
 import { getCompanyOverview as getAlphaVantageCompanyOverview } from './alphavantage-service'; // Alpha Vantage doesn't have a simple price/historical API like finnhub
+import { getHistoricalData as getPolygonHistoricalData } from './polygon-service';
 import type { Candle } from './finnhub-service';
 
 /**
@@ -27,33 +28,44 @@ export async function getLatestPrice(symbol: string): Promise<number> {
 
 /**
  * Gets historical candle data for a symbol.
- * It tries Finnhub first, and if it fails, it will attempt to construct data from Alpha Vantage.
+ * It tries providers in a specific order: Polygon.io -> Finnhub -> Alpha Vantage.
  * @param symbol The financial symbol (e.g., "NASDAQ:AAPL").
  * @param resolution The chart resolution (e.g., "D", "60").
  * @param count The number of candles to fetch.
  * @returns Historical data in the Finnhub Candle format.
  */
 export async function getHistoricalData(symbol: string, resolution: string, count: number): Promise<Candle> {
-    // 1. Try Primary Provider: Finnhub
+    // 1. Try Primary Provider: Polygon.io
     try {
-        console.log(`Attempting to fetch historical data for ${symbol} from Finnhub...`);
-        const finnhubData = await getFinnhubHistoricalData(symbol, resolution, count);
-        console.log(`Successfully fetched data from Finnhub for ${symbol}.`);
-        return finnhubData;
-    } catch (finnhubError) {
-        console.warn(`Finnhub failed for ${symbol}:`, finnhubError instanceof Error ? finnhubError.message : finnhubError);
-        console.log(`Falling back to Alpha Vantage for ${symbol}...`);
+        console.log(`Attempting to fetch historical data for ${symbol} from Polygon.io...`);
+        const polygonData = await getPolygonHistoricalData(symbol, resolution, count);
+        console.log(`Successfully fetched data from Polygon.io for ${symbol}.`);
+        return polygonData;
+    } catch (polygonError) {
+        console.warn(`Polygon.io failed for ${symbol}:`, polygonError instanceof Error ? polygonError.message : polygonError);
+        console.log(`Falling back to Finnhub for ${symbol}...`);
 
-        // 2. Try Fallback Provider: Alpha Vantage (Note: Less ideal for candle data)
+        // 2. Try Secondary Provider: Finnhub
         try {
-            // Alpha Vantage's primary historical data function is based on daily series.
-            // We'll throw an error for now if Finnhub fails, as AV is not a direct replacement for this specific function.
-            // A more complex implementation could map AV's daily data to the Candle format if needed.
-            throw new Error('Alpha Vantage fallback for granular historical data is not yet implemented.');
+            console.log(`Attempting to fetch historical data for ${symbol} from Finnhub...`);
+            const finnhubData = await getFinnhubHistoricalData(symbol, resolution, count);
+            console.log(`Successfully fetched data from Finnhub for ${symbol}.`);
+            return finnhubData;
+        } catch (finnhubError) {
+            console.warn(`Finnhub also failed for ${symbol}:`, finnhubError instanceof Error ? finnhubError.message : finnhubError);
+            console.log(`Falling back to Alpha Vantage for ${symbol}...`);
 
-        } catch (alphaVantageError) {
-            console.error(`Alpha Vantage also failed for ${symbol}:`, alphaVantageError instanceof Error ? alphaVantageError.message : alphaVantageError);
-            throw new Error(`Failed to fetch historical data from all providers for symbol: ${symbol}.`);
+            // 3. Try Final Fallback: Alpha Vantage (Note: Less ideal for candle data)
+            try {
+                // Alpha Vantage's primary historical data function is based on daily series.
+                // We'll throw an error for now, as AV is not a direct replacement for this specific function.
+                // A more complex implementation could map AV's daily data to the Candle format if needed.
+                throw new Error('Alpha Vantage fallback for granular historical data is not yet implemented.');
+
+            } catch (alphaVantageError) {
+                console.error(`Alpha Vantage also failed for ${symbol}:`, alphaVantageError instanceof Error ? alphaVantageError.message : alphaVantageError);
+                throw new Error(`Failed to fetch historical data from all providers for symbol: ${symbol}.`);
+            }
         }
     }
 }

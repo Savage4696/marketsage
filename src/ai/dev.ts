@@ -17,3 +17,4 @@ import '@/services/fxapi-service.ts';
 import '@/services/youtube-service.ts';
 import '@/services/market-data-service.ts';
 import '@/services/finnhub-service.ts';
+import '@/services/polygon-service.ts';

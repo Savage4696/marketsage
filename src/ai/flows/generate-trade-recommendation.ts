@@ -112,11 +112,28 @@ const generateTradeRecommendationFlow = ai.defineFlow(
     outputSchema: TradeRecommendationSchema,
   },
   async (input) => {
-    const { output } = await tradeRecommendationPrompt(input);
-    if (!output) {
-      throw new Error('The AI failed to generate a trade recommendation.');
+    try {
+      const { output } = await tradeRecommendationPrompt(input);
+      if (!output) {
+        throw new Error('The AI failed to generate a trade recommendation.');
+      }
+      return output;
+    } catch (error) {
+      console.error("Error in generateTradeRecommendationFlow:", error);
+      // Check for specific API access error message
+      if (error instanceof Error && error.message.includes("You don't have access to this resource")) {
+        return {
+          signal: 'HOLD',
+          entryPrice: 0,
+          stopLoss: 0,
+          takeProfit: 0,
+          confidence: 20,
+          rationale: "Could not retrieve historical data for analysis. The current API key may not have access to this symbol or timeframe. Please try a different asset or timeframe."
+        };
+      }
+      // Re-throw other errors
+      throw error;
     }
-    return output;
   }
 );
 

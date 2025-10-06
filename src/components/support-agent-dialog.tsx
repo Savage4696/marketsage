@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { MessageCircle, Send, Sparkles, User as UserIcon, Loader2, X } from 'lucide-react';
+import { MessageCircle, Send, Sparkles, User as UserIcon, Loader2, X, HelpCircle } from 'lucide-react';
 import { askSupportAgent } from '@/ai/flows/support-agent-flow';
 import Textarea from 'react-textarea-autosize';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -24,6 +24,13 @@ type Message = {
     role: 'user' | 'model';
     content: string;
 };
+
+const suggestedQuestions = [
+  "How do I analyze a stock chart?",
+  "Where can I see the latest market news?",
+  "How do I use the E-Learning Hub?",
+  "What is the Heatmap for?",
+];
 
 export function SupportAgent() {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -38,7 +45,7 @@ export function SupportAgent() {
         setMessages([
             {
                 role: 'model',
-                content: "Hello! I'm the MarketSage AI assistant. How can I help you navigate the app today?",
+                content: "Hello! I'm the MarketSage AI assistant. How can I help you navigate the app today? You can ask me a question or choose one of the suggestions below.",
             }
         ]);
         setInput('');
@@ -56,18 +63,19 @@ export function SupportAgent() {
   }, [messages]);
 
 
-  const handleSend = async (e: React.FormEvent) => {
+  const handleSend = async (e: React.FormEvent | React.MouseEvent, query?: string) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    const currentQuery = query || input;
+    if (!currentQuery.trim() || isLoading) return;
 
-    const userMessage: Message = { role: 'user', content: input };
+    const userMessage: Message = { role: 'user', content: currentQuery };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
 
     try {
         const result = await askSupportAgent({
-            query: input,
+            query: currentQuery,
             history: messages,
         });
         const modelMessage: Message = { role: 'model', content: result.response };
@@ -132,6 +140,22 @@ export function SupportAgent() {
                             )}
                         </div>
                     ))}
+                     {messages.length === 1 && !isLoading && (
+                        <div className="pt-4 space-y-2">
+                            {suggestedQuestions.map((q, i) => (
+                                <Button
+                                    key={i}
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-full justify-start h-auto py-2"
+                                    onClick={(e) => handleSend(e, q)}
+                                >
+                                    <HelpCircle className="mr-2 h-4 w-4 text-muted-foreground" />
+                                    {q}
+                                </Button>
+                            ))}
+                        </div>
+                    )}
                     {isLoading && (
                          <div className="flex items-start gap-3">
                             <Avatar className="w-8 h-8 border">

@@ -1,5 +1,6 @@
 
 
+
 export type NewsArticle = {
   id: number;
   title: string;
@@ -215,4 +216,13 @@ export type GetLearningVideosInput = {
 
 export type GetLearningVideosOutput = {
   videos: LearningVideo[];
+};
+
+// Types for support-agent-flow.ts
+export type SupportAgentInput = {
+    query: string;
+    history: { role: 'user' | 'model'; content: string }[];
+};
+export type SupportAgentOutput = {
+    response: string;
 };

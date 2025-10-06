@@ -17,6 +17,7 @@ import { TopStoriesPage } from '@/components/top-stories-page';
 import { ElearningPage } from '@/components/e-learning-page';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WelcomeMessage } from '@/components/welcome-message';
+import { SupportAgent } from '@/components/support-agent-dialog';
 
 function DashboardView({ selectedMarkets, scriptsLoaded }: { selectedMarkets: string[], scriptsLoaded: boolean }) {
   const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
@@ -129,6 +130,7 @@ export default function DashboardPage() {
           <main className="p-4 sm:p-6 lg:p-8 space-y-6">
             {renderContent()}
           </main>
+          <SupportAgent />
         </SidebarInset>
       </div>
     </SidebarProvider>

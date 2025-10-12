@@ -64,24 +64,23 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
           locale: "en",
           enable_publishing: false,
           allow_symbol_change: true,
-          container_id: chartId, // Use the dynamically generated ID
+          container_id: chartId,
           hide_side_toolbar: false,
           details: true,
           hotlist: false,
           calendar: false,
           studies: ["RSI", "MACD", "MAExp"],
+          onChartReady: (widget: any) => {
+            widgetRef.current = widget;
+            widget.subscribe('symbol_change', (newSymbolData: { ticker: string }) => {
+              if (newSymbolData && newSymbolData.ticker) {
+                onSymbolChange(newSymbolData.ticker);
+              }
+            });
+          },
         };
 
-        const widget = new (window as any).TradingView.widget(widgetOptions);
-        
-        widget.onChartReady(() => {
-          widget.subscribe('symbol_change', (newSymbolData: { ticker: string }) => {
-            if (newSymbolData && newSymbolData.ticker) {
-              onSymbolChange(newSymbolData.ticker);
-            }
-          });
-          widgetRef.current = widget;
-        });
+        new (window as any).TradingView.widget(widgetOptions);
       };
       
       if(containerRef.current) {
@@ -89,6 +88,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
       }
       initializeWidget();
 
+      // No cleanup function needed here as we handle removal on re-initialization
   }, [symbol, timeframe, theme, chartId, onSymbolChange]);
 
 

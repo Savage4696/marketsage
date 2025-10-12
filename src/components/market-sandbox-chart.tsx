@@ -70,7 +70,7 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
           hotlist: false,
           calendar: false,
           studies: ["RSI", "MACD", "MAExp"],
-          onChartReady: (widget: any) => {
+          onReady: (widget: any) => {
             widgetRef.current = widget;
             widget.subscribe('symbol_change', (newSymbolData: { ticker: string }) => {
               if (newSymbolData && newSymbolData.ticker) {
@@ -80,7 +80,9 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
           },
         };
 
-        new (window as any).TradingView.widget(widgetOptions);
+        const widget = new (window as any).TradingView.widget(widgetOptions);
+        
+        widgetRef.current = widget;
       };
       
       if(containerRef.current) {
@@ -88,7 +90,6 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
       }
       initializeWidget();
 
-      // No cleanup function needed here as we handle removal on re-initialization
   }, [symbol, timeframe, theme, chartId, onSymbolChange]);
 
 
@@ -109,9 +110,10 @@ const timeframes = [
 ];
 
 
-export function MarketSandboxChart({ symbol: initialSymbol = 'NASDAQ:AAPL' }: { symbol?: string; }) {
-  const [currentSymbol, setCurrentSymbol] = useState(initialSymbol);
-  const [symbolInput, setSymbolInput] = useState(initialSymbol);
+export function MarketSandboxChart() {
+  const defaultSymbol = 'NASDAQ:AAPL';
+  const [currentSymbol, setCurrentSymbol] = useState(defaultSymbol);
+  const [symbolInput, setSymbolInput] = useState(defaultSymbol);
   const [riskPercent, setRiskPercent] = useState(1);
   const [timeframe, setTimeframe] = useState('D');
   const [recommendation, setRecommendation] = useState<TradeRecommendation | null>(null);
@@ -122,11 +124,6 @@ export function MarketSandboxChart({ symbol: initialSymbol = 'NASDAQ:AAPL' }: { 
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
   const [report, setReport] = useState<string | null>(null);
-
-  useEffect(() => {
-    setCurrentSymbol(initialSymbol);
-    setSymbolInput(initialSymbol);
-  }, [initialSymbol]);
 
   const handleSymbolChange = (newSymbol: string) => {
     setCurrentSymbol(newSymbol);

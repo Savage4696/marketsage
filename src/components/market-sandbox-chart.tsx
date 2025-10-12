@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -28,7 +29,7 @@ import {
 import { generateTradeRecommendation } from '@/ai/flows/generate-trade-recommendation';
 import { generateFinancialReport } from '@/ai/flows/generate-financial-report';
 import type { TradeRecommendation } from '@/lib/types';
-import { Loader2, WandSparkles, FileText } from 'lucide-react';
+import { Loader2, WandSparkles, FileText, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { marked } from 'marked';
@@ -63,38 +64,36 @@ const TradingViewWidget = memo(function TradingViewWidget({ symbol, timeframe, o
           locale: "en",
           enable_publishing: false,
           allow_symbol_change: true,
-          container_id: containerRef.current.id,
+          container_id: chartId, // Use the dynamically generated ID
           hide_side_toolbar: false,
           details: true,
           hotlist: false,
           calendar: false,
           studies: ["RSI", "MACD", "MAExp"],
-          // The onChartReady callback should be passed as the 'ready' property
-          ready: function() {
-            const widget = widgetRef.current;
-            if (widget) {
-              widget.subscribe('symbol_change', (newSymbolData: any) => {
-                onSymbolChange(newSymbolData.ticker);
-              });
-            }
-          }
         };
 
         const widget = new (window as any).TradingView.widget(widgetOptions);
-        widgetRef.current = widget;
+        
+        widget.onChartReady(() => {
+          widget.subscribe('symbol_change', (newSymbolData: { ticker: string }) => {
+            if (newSymbolData && newSymbolData.ticker) {
+              onSymbolChange(newSymbolData.ticker);
+            }
+          });
+          widgetRef.current = widget;
+        });
       };
       
-      // Ensure the container has an ID for the widget to mount
       if(containerRef.current) {
         containerRef.current.id = chartId;
       }
       initializeWidget();
 
-  }, [symbol, timeframe, theme, chartId, onSymbolChange]); 
+  }, [symbol, timeframe, theme, chartId, onSymbolChange]);
 
 
   return (
-      <div ref={containerRef} className="h-full w-full" />
+      <div ref={containerRef} id={chartId} className="h-full w-full" />
   );
 });
 TradingViewWidget.displayName = 'TradingViewWidget';
@@ -110,8 +109,9 @@ const timeframes = [
 ];
 
 
-export function MarketSandboxChart({ symbol }: { symbol: string; }) {
-  const [currentSymbol, setCurrentSymbol] = useState(symbol);
+export function MarketSandboxChart({ symbol: initialSymbol = 'NASDAQ:AAPL' }: { symbol?: string; }) {
+  const [currentSymbol, setCurrentSymbol] = useState(initialSymbol);
+  const [symbolInput, setSymbolInput] = useState(initialSymbol);
   const [riskPercent, setRiskPercent] = useState(1);
   const [timeframe, setTimeframe] = useState('D');
   const [recommendation, setRecommendation] = useState<TradeRecommendation | null>(null);
@@ -124,8 +124,23 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
   const [report, setReport] = useState<string | null>(null);
 
   useEffect(() => {
-    setCurrentSymbol(symbol);
-  }, [symbol]);
+    setCurrentSymbol(initialSymbol);
+    setSymbolInput(initialSymbol);
+  }, [initialSymbol]);
+
+  const handleSymbolChange = (newSymbol: string) => {
+    setCurrentSymbol(newSymbol);
+    setSymbolInput(newSymbol);
+    setRecommendation(null);
+    setReport(null);
+  };
+  
+  const handleSymbolSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      if(symbolInput) {
+          handleSymbolChange(symbolInput.toUpperCase());
+      }
+  }
 
   const handleGenerateRecommendation = async () => {
     setIsAnalyzing(true);
@@ -238,12 +253,27 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
     <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
       <Card>
         <CardHeader>
-            <CardTitle>Market Sandbox</CardTitle>
-            <CardDescription>Live market chart for <span className="font-bold text-primary">{currentSymbol}</span>. Change symbol in the top-left of the chart.</CardDescription>
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div>
+                    <CardTitle>Market Sandbox</CardTitle>
+                    <CardDescription>Live market chart and AI analysis tools.</CardDescription>
+                </div>
+                <form onSubmit={handleSymbolSubmit} className="flex items-center gap-2 w-full sm:w-auto">
+                    <Input 
+                        placeholder="e.g. NASDAQ:TSLA"
+                        value={symbolInput}
+                        onChange={(e) => setSymbolInput(e.target.value)}
+                        className="w-full sm:w-[150px]"
+                    />
+                    <Button type="submit" size="icon" aria-label="Change Symbol">
+                        <ArrowRight className="h-4 w-4" />
+                    </Button>
+                </form>
+            </div>
         </CardHeader>
         <CardContent className="h-[500px] p-0">
           <div key={`${theme}-${currentSymbol}`} className="h-full w-full">
-            <TradingViewWidget symbol={currentSymbol} timeframe={timeframe} onSymbolChange={setCurrentSymbol}/>
+            <TradingViewWidget symbol={currentSymbol} timeframe={timeframe} onSymbolChange={handleSymbolChange}/>
           </div>
         </CardContent>
         <CardFooter className="flex-col items-start pt-6 space-y-4">
@@ -338,3 +368,5 @@ export function MarketSandboxChart({ symbol }: { symbol: string; }) {
     </Dialog>
   );
 }
+
+    

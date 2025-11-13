@@ -15,6 +15,7 @@ import { EconomicCalendar } from '@/components/economic-calendar';
 import type { NewsArticle } from '@/lib/types';
 import { TopStoriesPage } from '@/components/top-stories-page';
 import { ElearningPage } from '@/components/e-learning-page';
+import { ScreenerPage } from '@/components/screener-page';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WelcomeMessage } from '@/components/welcome-message';
 import { SupportAgent } from '@/components/support-agent-dialog';
@@ -46,7 +47,7 @@ function DashboardView({ selectedMarkets, scriptsLoaded }: { selectedMarkets: st
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
         <div className="lg:col-span-5 space-y-6">
           {scriptsLoaded ? (
-            <MarketSandboxChart symbol={chartSymbol} />
+            <MarketSandboxChart />
           ) : (
             <Skeleton className="h-[700px] w-full" />
           )}
@@ -111,6 +112,8 @@ export default function DashboardPage() {
         return <TopStoriesPage scriptsLoaded={scriptsLoaded} />;
       case 'elearning':
         return <ElearningPage />;
+      case 'screener':
+        return <ScreenerPage />;
       default:
         return <DashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
     }

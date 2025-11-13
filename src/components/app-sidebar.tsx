@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { LayoutDashboard, Flame, Sparkles, Settings, CalendarDays, Newspaper, BookOpen } from 'lucide-react';
+import { LayoutDashboard, Flame, Sparkles, Settings, CalendarDays, Newspaper, BookOpen, Telescope } from 'lucide-react';
 
 const marketCategories = [
   { id: 'stocks', label: 'Stocks' },
@@ -86,6 +86,12 @@ export default function AppSidebar({
                     <Newspaper />
                     <span>Top Stories</span>
                 </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => onViewChange('screener')} isActive={activeView === 'screener'} tooltip="Activity Screener">
+                <Telescope />
+                <span>Screener</span>
+              </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => onViewChange('elearning')} isActive={activeView === 'elearning'} tooltip="E-Learning Hub">

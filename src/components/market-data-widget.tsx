@@ -46,15 +46,15 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
           "originalTitle": "Indices"
         },
         {
-            "title": "Futures",
-            "symbols": [
-                { "s": "CME_MINI:ES1!", "d": "S&P 500" },
-                { "s": "CME:E61!", "d": "Euro" },
-                { "s": "COMEX:GC1!", "d": "Gold" },
-                { "s": "NYMEX:CL1!", "d": "Crude Oil" },
-                { "s": "CBOT:ZC1!", "d": "Corn" }
-            ],
-            "originalTitle": "Futures"
+          "title": "Futures",
+          "symbols": [
+            { "s": "CME_MINI:ES1!", "d": "S&P 500" },
+            { "s": "CME:E61!", "d": "Euro" },
+            { "s": "COMEX:GC1!", "d": "Gold" },
+            { "s": "NYMEX:CL1!", "d": "Crude Oil" },
+            { "s": "CBOT:ZC1!", "d": "Corn" }
+          ],
+          "originalTitle": "Futures"
         },
         {
           "title": "Bonds",
@@ -77,6 +77,16 @@ const TradingViewMarketOverviewWidget = React.memo(function TradingViewMarketOve
             { "s": "FX:USDCAD", "d": "USD to CAD" }
           ],
           "originalTitle": "Forex"
+        },
+        {
+          "title": "Crypto",
+          "symbols": [
+            { "s": "BINANCE:BTCUSDT", "d": "BTCUSDT" },
+            { "s": "BITSTAMP:BTCUSD", "d": "BTCUSD" },
+            { "s": "BINANCE:ETHUSDT", "d": "ETHUSDT" },
+            { "s": "BINANCE:SOLUSDT", "d": "SOLUSDT" }
+          ],
+          "originalTitle": "Crypto"
         }
       ],
       "width": "100%",

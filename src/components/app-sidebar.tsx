@@ -49,7 +49,7 @@ export default function AppSidebar({
     }
   };
 
-  const isDashboardRelatedView = ['dashboard', 'heatmap', 'calendar', 'stories'].includes(activeView);
+  const isDashboardRelatedView = ['dashboard'].includes(activeView);
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
@@ -107,7 +107,6 @@ export default function AppSidebar({
           <SidebarGroupLabel>Markets</SidebarGroupLabel>
           <SidebarGroupContent>
             {isDashboardRelatedView ? (
-              activeView === 'dashboard' ? (
                 <div className="space-y-3">
                   {marketCategories.map((market) => (
                     <div key={market.id} className="flex items-center space-x-2">
@@ -123,14 +122,9 @@ export default function AppSidebar({
                     </div>
                   ))}
                 </div>
-              ) : (
-                  <div className="text-xs text-muted-foreground px-2 text-center group-data-[collapsible=icon]:hidden">
-                      Market selection only applies to the Dashboard view.
-                  </div>
-              )
             ) : (
                 <div className="text-xs text-muted-foreground px-2 text-center group-data-[collapsible=icon]:hidden">
-                    No market filters for this view.
+                    Market selection only applies to the Dashboard view.
                 </div>
             )}
           </SidebarGroupContent>

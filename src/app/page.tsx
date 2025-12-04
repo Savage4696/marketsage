@@ -2,66 +2,56 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import AppSidebar from '@/components/app-sidebar';
 import { DashboardHeader } from '@/components/dashboard-header';
-import { MarketInsightsCard } from '@/components/market-insights-card';
-import { NewsFeedCard } from '@/components/news-feed-card';
-import { PortfolioCard } from '@/components/portfolio-card';
-import { MarketDataWidget } from '@/components/market-data-widget';
-import { StockHeatmap } from '@/components/stock-heatmap';
-import { MarketSandboxChart } from '@/components/market-sandbox-chart';
-import { EconomicCalendar } from '@/components/economic-calendar';
-import type { NewsArticle } from '@/lib/types';
-import { TopStoriesPage } from '@/components/top-stories-page';
-import { ElearningPage } from '@/components/e-learning-page';
-import { ScreenerPage } from '@/components/screener-page';
 import { Skeleton } from '@/components/ui/skeleton';
-import { WelcomeMessage } from '@/components/welcome-message';
 import { SupportAgent } from '@/components/support-agent-dialog';
+import { WelcomeMessage } from '@/components/welcome-message';
 
-function DashboardView({ selectedMarkets, scriptsLoaded }: { selectedMarkets: string[], scriptsLoaded: boolean }) {
-  const [chartSymbol, setChartSymbol] = React.useState('NASDAQ:AAPL');
-  const [fetchedArticles, setFetchedArticles] = React.useState<NewsArticle[]>([]);
-  
-  const handleArticlesFetched = React.useCallback((articles: NewsArticle[]) => {
-    setFetchedArticles(articles);
-  }, []);
+// Dynamic imports for each view
+const DynamicDashboardView = dynamic(() => import('@/components/dashboard-view').then(mod => mod.DashboardView), {
+  loading: () => <DashboardViewSkeleton />,
+});
+const DynamicHeatmap = dynamic(() => import('@/components/stock-heatmap').then(mod => mod.StockHeatmap), {
+  loading: () => <Skeleton className="w-full h-[calc(100vh-10rem)]" />,
+});
+const DynamicCalendar = dynamic(() => import('@/components/economic-calendar').then(mod => mod.EconomicCalendar), {
+  loading: () => <Skeleton className="w-full h-[calc(100vh-10rem)]" />,
+});
+const DynamicStories = dynamic(() => import('@/components/top-stories-page').then(mod => mod.TopStoriesPage), {
+  loading: () => <Skeleton className="w-full h-[calc(100vh-10rem)]" />,
+});
+const DynamicElearning = dynamic(() => import('@/components/e-learning-page').then(mod => mod.ElearningPage), {
+  loading: () => <div className="space-y-4"><Skeleton className="h-24 w-full" /><Skeleton className="h-64 w-full" /></div>,
+});
+const DynamicScreener = dynamic(() => import('@/components/screener-page').then(mod => mod.ScreenerPage), {
+  loading: () => <div className="space-y-4"><Skeleton className="h-16 w-full" /><Skeleton className="h-64 w-full" /></div>,
+});
 
+
+function DashboardViewSkeleton() {
   return (
-    <>
-      <WelcomeMessage />
+    <div className="space-y-6">
+       <div className="mb-6">
+          <Skeleton className="h-8 w-1/3" />
+          <Skeleton className="h-4 w-1/2 mt-2" />
+       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <MarketInsightsCard
-            selectedMarkets={selectedMarkets}
-          />
+        <div className="lg:col-span-2">
+          <Skeleton className="h-[400px] w-full" />
         </div>
-        <div className="lg:col-span-1 space-y-6">
-           <NewsFeedCard
-            selectedMarkets={selectedMarkets}
-            onArticlesFetched={handleArticlesFetched}
-          />
+        <div className="lg:col-span-1">
+          <Skeleton className="h-[400px] w-full" />
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
+       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
         <div className="lg:col-span-5 space-y-6">
-          {scriptsLoaded ? (
-            <MarketSandboxChart />
-          ) : (
-            <Skeleton className="h-[700px] w-full" />
-          )}
+          <Skeleton className="h-[700px] w-full" />
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-        <PortfolioCard />
-        {scriptsLoaded ? (
-          <MarketDataWidget />
-        ) : (
-          <Skeleton className="h-[650px] w-full" />
-        )}
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -89,7 +79,6 @@ export default function DashboardPage() {
         };
         document.head.appendChild(script);
       } else {
-        // If script tag exists, check if TradingView object is available
         const checkTV = setInterval(() => {
             if ((window as any).TradingView) {
                 setScriptsLoaded(true);
@@ -103,19 +92,19 @@ export default function DashboardPage() {
   const renderContent = () => {
     switch(activeView) {
       case 'dashboard':
-        return <DashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
+        return <DynamicDashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
       case 'heatmap':
-        return <StockHeatmap scriptsLoaded={scriptsLoaded} />;
+        return <DynamicHeatmap scriptsLoaded={scriptsLoaded} />;
       case 'calendar':
-        return <EconomicCalendar scriptsLoaded={scriptsLoaded} />;
+        return <DynamicCalendar scriptsLoaded={scriptsLoaded} />;
       case 'stories':
-        return <TopStoriesPage scriptsLoaded={scriptsLoaded} />;
+        return <DynamicStories scriptsLoaded={scriptsLoaded} />;
       case 'elearning':
-        return <ElearningPage />;
+        return <DynamicElearning />;
       case 'screener':
-        return <ScreenerPage />;
+        return <DynamicScreener />;
       default:
-        return <DashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
+        return <DynamicDashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
     }
   }
   

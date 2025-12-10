@@ -1,0 +1,665 @@
+[33mcommit 7581e4a78bee19c3d87587b343e08be193dda30b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Thu Dec 4 11:39:48 2025 +0000
+
+    Go thru the entire app look for fixes enhance user experience and user d
+
+[33mcommit 883dc01c76c41eb3c76e072f2da57edadaad1f7a[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Thu Dec 4 11:36:47 2025 +0000
+
+    can we get faster loading times
+
+[33mcommit a361099983447ac721dc2b60c2817be7e9e98b92[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sat Nov 22 19:46:42 2025 +0000
+
+    update the market overview widget // TradingViewWidget.jsx
+    import React,
+
+[33mcommit 86c82e0f6b3ba84383644e3a84bb2be50dc25223[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Thu Nov 13 03:58:35 2025 +0000
+
+    Create a New "Activity Screener" View: build a new component src/compone
+
+[33mcommit 22a515e769a719653e4fbb319f4d435c073ea642[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Oct 24 07:11:48 2025 +0000
+
+    we need an login page
+
+[33mcommit 12deb7b32cc912873317da0d1bc3a7fc52520443[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sun Oct 12 09:03:18 2025 +0000
+
+    I want an working generate trade recommendation in market sandbox use an
+
+[33mcommit 4fb312959c8b6ee4ebd8da63ee20c27b91f7173c[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sun Oct 12 08:56:51 2025 +0000
+
+    Try fixing this error: `Runtime Error: Error: widget.onChartReady is not
+
+[33mcommit a2755e3e0f260f96be62541e20a733196dbc4906[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sun Oct 12 08:55:40 2025 +0000
+
+    keep an button on market sandbox to change the symbol on the tradingview
+
+[33mcommit 424caf0819e7c2024296c135d2a24ebd2c5be81b[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Oct 7 14:09:59 2025 +0000
+
+    delete that pitchdeck file
+
+[33mcommit 843ff9605a4a7b37900936d19f641fcc007a0231[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Oct 7 13:57:38 2025 +0000
+
+    build me a pitch deck with Vision — “Revolutionizing trading through int
+
+[33mcommit 745724b23dde86b015ef1143af069567ab9638c9[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Oct 6 16:58:30 2025 +0000
+
+    also can u make few of the options appear in support agent and so users
+
+[33mcommit 7b4f1de09eeca1d074e9bfba402f1b7efd422788[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Oct 6 16:55:00 2025 +0000
+
+    Can we add a customer support agent with help section which automaticall
+
+[33mcommit c06d6b0b9cedc0c2dd80e9e3d789e1480462383d[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Sep 19 21:57:34 2025 +0000
+
+    yeah no we are always hitting the same problem with youtube how can we f
+
+[33mcommit 2457013f180d15ab813f93d375165ebe3913ec6d[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Sep 19 21:54:23 2025 +0000
+
+    i want the ai to intelligently call the YouTube api based of whatever th
+
+[33mcommit cd0b941f78f5329df83457d921204f79262eab97[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Sep 19 21:43:31 2025 +0000
+
+    Try fixing this error: `Console Error: Error: Failed to retrieve real-ti
+
+[33mcommit 27a4d38b9a2d9bfbdd73f8504437060ae9a97f84[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Sep 19 21:40:46 2025 +0000
+
+    okay so now add the polygon.io api heres the key cCKAs2o8zXPYGGe_kIEER50
+
+[33mcommit c963d189eb1541388eab16d339127cd3331e3b98[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Sep 19 21:39:25 2025 +0000
+
+    what if add all of them but use ai to intelligently use the api keys as
+
+[33mcommit cab62adbf97602b0204047605aadc857a8b59360[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Sep 19 21:30:30 2025 +0000
+
+    Try fixing this error: `Console Error: Error: Finnhub API request failed
+
+[33mcommit 1c05eb3fa9320457b411ccfe66021dd056806670[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Sep 19 21:27:59 2025 +0000
+
+    can we enhance our ui further
+
+[33mcommit 1a13fffa3ef5dd7f05264a8c4422d9623384f430[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sun Sep 7 11:18:04 2025 +0000
+
+    actually put this feature above ai market insights
+
+[33mcommit 95bc968ba52997e2af90c9f46decdff367c6c07e[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sun Sep 7 11:14:09 2025 +0000
+
+    what if we add a welcome greeting to users based on realtime data of tim
+
+[33mcommit 610b2616b19fa48490b1ee1fdde7b0b6610bcf62[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Sep 1 06:13:58 2025 +0000
+
+    dashboard is working i meant the heatmap and calendr top stories are not
+
+[33mcommit f7c45aa3b6a32be0758e19a80bccbf4414182b6a[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Sep 1 06:12:16 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 2c5efeb62d5197f8ab99ac4d384c90322fb438e7[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Sep 1 06:11:05 2025 +0000
+
+    Why are any of the widgets not working when i try to access them in the
+
+[33mcommit d705a61d7b447eda867ed7504a9b9a1030a56c0f[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Sep 1 06:07:27 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 90195f8f4bc3017bd7fe2c99a72cdaafbc6b37d6[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Sep 1 06:02:29 2025 +0000
+
+    What if we add youtube api and filter out best trading strategies and me
+
+[33mcommit 6bb63740b65b8236a7033ac688b81ba0b1bfde28[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 11:29:35 2025 +0000
+
+    ykw for now just give me the analysis based off whats on screen in trade
+
+[33mcommit 16aadcaa3801d788c4a64260341911bd0d25ab96[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 11:25:31 2025 +0000
+
+    read the documentation first https://finnhub.io/docs/api
+
+[33mcommit ec34bfa867b2a7da5d7ff16b88734c461fefcef1[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 11:24:43 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit d5f75abc65a0c6e3088a32d762ca0d615c5956a9[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 11:23:09 2025 +0000
+
+    Analysis Failed
+    
+    Failed to get recommendation: Failed to fetch data from
+
+[33mcommit f1f78b8a65a1708ede7cb3492fc696423ff9a082[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 11:15:19 2025 +0000
+
+    its always showing hold in genearte trade recommendation
+
+[33mcommit 844fa6775d468488223a5b1cba042d0d3c2171c6[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 11:12:12 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 31038787e80ba90a9418229972ba7e59823682ef[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 11:10:51 2025 +0000
+
+    ive changed the market in themarket sandbox widget but the information i
+
+[33mcommit f66c72f090e8734eb3a53385b24122f75c87f79a[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 11:02:32 2025 +0000
+
+    no i mean hold is also a good feature making users aware of risks give i
+
+[33mcommit c95089ebb6ba6393c0bbdfc23d0e00a16935712e[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:59:30 2025 +0000
+
+    also there is still errors in generating trade recommendations as it alw
+
+[33mcommit e87d040e6c636d2052f640b0bb3a3e535dd7208b[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:56:21 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 18ea5158f9a2dc134da69a5d0e0038ae3e3d48bc[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:55:04 2025 +0000
+
+    but i want the deep dive ability on the sandbox
+
+[33mcommit 47046a1953a84d21b1ff19242ef3c4364e437c69[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:53:41 2025 +0000
+
+    you know what remove the entire techical analysis the market sandbox is
+
+[33mcommit 6052cbb07a7f41a98ce4ec5dfa1ed64a1d19cb02[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:47:39 2025 +0000
+
+    i still see issues with technical analysis widget and market overview wi
+
+[33mcommit ad1a932ad103f3d7a8093f819a934e91fce17364[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:46:08 2025 +0000
+
+    i think we have issues with the theming as not all widgets are acting as
+
+[33mcommit c0cf6582312357271f0c1c52ddd9e20904f64bc9[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:41:01 2025 +0000
+
+    go thru the entire app once again and see for any improvements that can
+
+[33mcommit c31010785c5d03ba154d08e0cb643bd77479d7e4[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:35:46 2025 +0000
+
+    are we good with backend now or are we missing any features
+
+[33mcommit 6d9133ae449e0ea61b656ef923282e3abbed432b[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:29:11 2025 +0000
+
+    so now we can access realtime data with ai analysis right?
+
+[33mcommit 785c32b2223dab2c13815f684b881eca1913c911[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:27:28 2025 +0000
+
+    read https://fxapi.com/docs
+
+[33mcommit 4210e4cfd1bc2ca9d9bf6e3b82ce4d5039174066[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:18:47 2025 +0000
+
+    nah lets just rollback as we would miss out our ai market insights which
+
+[33mcommit 401d12b64c4a8aab25d5bebe3937d380cff7c713[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:15:55 2025 +0000
+
+    and again which model of gemini are we currently using is there anything
+
+[33mcommit bdb07327acc71b0d2b8d93ffa0dc9086c8ae8334[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:14:16 2025 +0000
+
+    ykw do one thing create an page on side bar and there create top stories
+
+[33mcommit 6761e0d9bd01849ed445f4df113ade66e08efddd[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:12:34 2025 +0000
+
+    i still do not see it check for errors and fix it and also there is empt
+
+[33mcommit 810fb790c61b71ab8d243d6a91e0a940a2470da7[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:09:48 2025 +0000
+
+    no i still cant see it fix it
+
+[33mcommit e7bc5819c9aa4a92328465c02c4a699c6119f93b[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 10:05:38 2025 +0000
+
+    https://github.com/TradeWithIt/ForexFactory read and see if we can integ
+
+[33mcommit 3f1a849ace64e4eaa7864760e64105c8314af532[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 09:56:20 2025 +0000
+
+    import os
+    import time
+    import pandas as pd
+    import requests
+    from alpha_van
+
+[33mcommit dcc43aa3c4ba70df4a9f223172d906931883c817[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 09:50:14 2025 +0000
+
+    GenkitError: INVALID_ARGUMENT: Schema validation failed. Parse Errors:
+
+[33mcommit fbbab446a738b2461c364abb696e8109cbc7d988[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 09:42:15 2025 +0000
+
+    go ahead build it do not hallucinate anything
+
+[33mcommit de9e4ba77bf3c3f46e129051a083b0ad44a035d9[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 05:53:30 2025 +0000
+
+    add coin market cap api for crypto market data heres the api key 7d37724
+
+[33mcommit 43f5c1302509c2342e664f5a5d380c682b4b6e33[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 05:49:02 2025 +0000
+
+    I am unable to provide a trading recommendation without being able to an
+
+[33mcommit e27c9aa8c302982cb5bd343631da53a53d570ac9[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 05:47:37 2025 +0000
+
+    think of me as an evaluator i will score u based off how this entire thi
+
+[33mcommit efc3c301927c6168e3f6bf1dc67794b71a1ef592[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 05:36:58 2025 +0000
+
+    market thingy is not working on dashboard ive switchd to crypto yet the
+
+[33mcommit a7d90eb5a46b7ccc1ff0d8a700c02570aba52111[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 05:33:50 2025 +0000
+
+    now its working but it make it user friendly its showing weird things li
+
+[33mcommit b1ce6a2b1349f52c6b2e0eb23ff02e7e7d443b17[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Aug 11 05:31:02 2025 +0000
+
+    ai market insights are not working
+
+[33mcommit 7262e04be32ad98e41d890022fa2c1f1a89a3b14[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sat Aug 9 04:59:58 2025 +0000
+
+    there is something wrong with the news feed it keeps on flashing
+
+[33mcommit 0c958e2ed8439ffd671e51f68435773f548374e1[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sat Aug 9 04:58:38 2025 +0000
+
+    remove thumbnails from news feed
+
+[33mcommit 938158d2b6a56dfc09c400c2c0ab3b04e960db84[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sat Aug 9 04:57:03 2025 +0000
+
+    improve overall ui and ux
+
+[33mcommit 858bc43c80f9c80b939ba9100467b85859b3f4cc[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Thu Aug 7 05:21:38 2025 +0000
+
+    add a widget next to news feed <!-- TradingView Widget BEGIN -->
+    <div cl
+
+[33mcommit 2ea32a631daa5778d7380b55358376b90e178275[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Thu Aug 7 05:04:37 2025 +0000
+
+    Add an heatmap option in side bar and integrate <!-- TradingView Widget
+
+[33mcommit 2f65fa0ecc43dd6fec244911d889a0e3aece6d82[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Thu Aug 7 05:02:18 2025 +0000
+
+    rebuild the markewt overview <!-- TradingView Widget BEGIN -->
+    <div clas
+
+[33mcommit 64a6d72ef947f6a60d41dbb067965717e828e7c2[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Jul 28 06:24:20 2025 +0000
+
+    let the users open setting page open a dashboard with settings such as a
+
+[33mcommit 0d35e74b4bd483176f408b24d735ef76861b34ae[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Jul 28 06:22:36 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit d6bb8e6dc23aa0dcfd0299aea4e1db118d975421[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Jul 28 06:21:15 2025 +0000
+
+    profile section and settings and support section is incomplete also can
+
+[33mcommit 800eacf29394e1fa599755391b34b64f921731b3[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Mon Jul 28 06:10:33 2025 +0000
+
+    improvise the whole app check for refinements and make it smoother faste
+
+[33mcommit 0569355456adefbfba3794e07289b590b5686f10[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 23 10:27:22 2025 +0000
+
+    heres a idea what if we let the ai search for historical data and perfor
+
+[33mcommit c98355ec3e969ce1820fefa58822e08e818db2da[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 23 09:37:14 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit dae025306f82f5554d5dc0cea29bfe1ee838d6bf[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 23 09:27:23 2025 +0000
+
+    add a feature where users can upload images of the market and let the ai
+
+[33mcommit 9fa4d34c834a905af139b5de403c36d89d29305b[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 23 07:24:16 2025 +0000
+
+    mark the best entry price stop loss and take profits based on the chart
+
+[33mcommit a5839c5784b6a4008da2f5b4c204b22f30a237a3[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 23 07:17:09 2025 +0000
+
+    auto provide the best entry price stoploss setups and take profits with
+
+[33mcommit 98585ccef4b934b5a2b5edacd0fa47640e194718[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 23 07:13:53 2025 +0000
+
+    here we go last one i think the market sandbox isnt nessasary as we alre
+
+[33mcommit ca2fdf473184dfb52290e738ee3a2c4f82869784[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sat Jul 19 08:16:57 2025 +0000
+
+    provide accurate and precise information using gemini advanced logic and
+
+[33mcommit 730ce95644b3b6044d9033fba866bfe58b978636[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sat Jul 19 08:12:44 2025 +0000
+
+    in newsfeed when user clicks on the news i want the user to be able to s
+
+[33mcommit 5a5ebcf9ef31ec523ce82f33f4e67628e9dacbbe[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Sat Jul 19 08:03:29 2025 +0000
+
+    go thru the entire code and look for any possible errors and fix it make
+
+[33mcommit dfda40fae2ca4fe3f809d4b11b22f45ff18c8e03[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Jul 11 06:46:16 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 52262b41d6d998bd38927d3ee0b9ffcb890bbf0e[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Fri Jul 11 06:45:22 2025 +0000
+
+    rollback 2 steps
+
+[33mcommit ce7c86e4a9b4b1ad72cbd32e4f8188dbc213defd[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 07:42:21 2025 +0000
+
+    create a little spacing near the button make it look clean
+
+[33mcommit f08ea44519efce4b936723289a9fcdc759c08294[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 07:40:47 2025 +0000
+
+    place the analyse with news button on bottom also make it clean and user
+
+[33mcommit ca930ebc4416e30ff4c43e9427218462bb839234[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 07:27:13 2025 +0000
+
+    what if we entirely disable thumbnails for articles i think thatll be cl
+
+[33mcommit d6c7ca4e046aeffdc2e476503ffe7c79b7b3430b[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 07:25:03 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 0ddc0b2b07e11ceb09e6bec99d968259fe08f794[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 07:23:15 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 59e57e44f62443659a7f375d4c12d1df125659b9[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 07:21:19 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit aa5f00783b0b201a6b7f99f40eeca29bcbd4817f[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 07:20:13 2025 +0000
+
+    Can we get data from the market chart widget and also further analyse wi
+
+[33mcommit 7c41a317df5bb0110481fa537d5b41a2c1e88add[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 00:05:24 2025 +0000
+
+    Still the same rendering issues
+
+[33mcommit cb6a0f07f1d892d271eda1a5ae2d4882edd03af2[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Wed Jul 9 00:03:21 2025 +0000
+
+    <!-- TradingView Widget BEGIN -->
+    <div class="tradingview-widget-contain
+
+[33mcommit 88c20619fe432893913803c1fb01c60392233048[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:56:30 2025 +0000
+
+    market overview is fixed but still facing issues with market sandbox mak
+
+[33mcommit 1e4d9b0367016c3133715e3f945eee8e1106728b[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:51:10 2025 +0000
+
+    okay so still the widgets have rendering issues can we do anything about
+
+[33mcommit 90c6dc3d2b2b5331da7a5f554274d1cabe0ddc5e[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:48:44 2025 +0000
+
+    remove unnecessary api and gemini calls for the section real time market
+
+[33mcommit cad08e1542f56455a5a35d4962e273415e3509e6[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:42:47 2025 +0000
+
+    for some reason charts are not rendering properly can u help with that
+
+[33mcommit 9ea602647a6e73c09518bba8f7ea188583e19423[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:39:20 2025 +0000
+
+    now replace market snapshot with <!-- TradingView Widget BEGIN -->
+    <div
+
+[33mcommit a512fc73a3c2dc4ec77da7b4cb1ca58a300c0978[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:32:22 2025 +0000
+
+    revert back two steps
+
+[33mcommit a8be4578beccacad891ff635c0168a31776bc78a[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:28:44 2025 +0000
+
+    // TradingViewWidget.jsx
+    import React, { useEffect, useRef, memo } from
+
+[33mcommit 88016e955bcf2b2c4b10f21f3aaf74fca06ea51e[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:20:16 2025 +0000
+
+    in market sandbox remove and add my code which will enable trading view
+
+[33mcommit e0e85b1d2e23dab6e32e773d5f09feb6bf490677[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:03:02 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 7498191e55c084dfe39d375e1f66a29b735df46c[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 23:01:52 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit b46890dcdebe6ae98a397a4107ee24949e53846a[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:59:08 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 2f4544b6254ac805c2186e00e35939532611562d[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:56:58 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit bb5f6092dd69a4fb50e92e1479b8170b60d2db50[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:55:33 2025 +0000
+
+    Make the news feed interactive when clicked on the article enable page t
+
+[33mcommit 246085b1b18d908e1d7e4fcaa9fcf2c851741d77[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:47:46 2025 +0000
+
+    use newsapi to fetch news
+
+[33mcommit 70be79ca137d31180807665de62d810cd0dd706f[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:46:16 2025 +0000
+
+    Show Real values of markets in market snapshot use gemini to access inte
+
+[33mcommit 97c3b6a9bbfbbf7785a8acab622be0c67f685f19[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:40:51 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 15986e5c21d8d4fdbc1fe8fe44fbebf33b32e702[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:37:22 2025 +0000
+
+    I see this error with the app, reported by NextJS, please fix it. The er
+
+[33mcommit 813d21c9b07f4d9f87f7642a5d461b63bc494a3c[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:31:54 2025 +0000
+
+    most of the features in front end are not yet working
+
+[33mcommit c3b858cf2cb7455121dee60480d698fc7006494d[m
+Author: Saikrishna P <Docodoco3200@gmail.com>
+Date:   Tue Jul 8 22:26:51 2025 +0000
+
+    add ai to realtime risk analysis
+
+[33mcommit 3696b985821e479c67d5df8a827367dc3f8fe172[m
+Author: Your Name <you@example.com>
+Date:   Wed Jun 25 14:01:52 2025 +0000
+
+    initial scaffold

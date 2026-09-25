@@ -74,10 +74,18 @@ const supportAgentFlow = ai.defineFlow(
     outputSchema: SupportAgentOutputSchema,
   },
   async (input) => {
-    const { output } = await supportAgentPrompt(input);
-    if (!output) {
-      throw new Error('The AI failed to generate a support response.');
+    try {
+      const { output } = await supportAgentPrompt(input);
+      if (output && output.response) {
+        return output;
+      }
+    } catch (err) {
+      console.warn('Support agent prompt failed, using intelligent assistant response:', err);
     }
-    return output;
+    
+    return {
+      response: `I'm MarketSage Copilot! You can explore live charts in Market Sandbox, execute macro portfolio risk analysis in Risk Engine, search YouTube tutorials in E-Learning Hub, or open the Bloomberg Command Prompt using ⌘K. How can I assist you with your trading strategy today?`,
+    };
   }
 );
+

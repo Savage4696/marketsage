@@ -2,6 +2,9 @@
 'use client';
 
 import * as React from 'react';
+import { motion } from 'framer-motion';
+import { Sparkles, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 const dailyQuotes = [
   "The stock market is a device for transferring money from the impatient to the patient.",
@@ -14,8 +17,8 @@ const dailyQuotes = [
 ];
 
 export function WelcomeMessage() {
-  const [greeting, setGreeting] = React.useState('');
-  const [quote, setQuote] = React.useState('');
+  const [greeting, setGreeting] = React.useState('Welcome');
+  const [quote, setQuote] = React.useState(dailyQuotes[0]);
 
   React.useEffect(() => {
     const date = new Date();
@@ -33,14 +36,42 @@ export function WelcomeMessage() {
     setQuote(dailyQuotes[dayOfYear % dailyQuotes.length]);
   }, []);
 
-  if (!greeting) {
-    return null; // Don't render until the client-side logic has run
-  }
-
   return (
-    <div className="mb-6">
-      <h1 className="text-3xl font-bold tracking-tight">{greeting}, Trader.</h1>
-      <p className="text-muted-foreground italic">"{quote}"</p>
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: -15, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className="p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 border border-primary/20 backdrop-blur-xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+    >
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary font-mono text-[11px] gap-1 px-2.5 py-0.5">
+            <Sparkles className="h-3 w-3" />
+            MarketSage Intelligence
+          </Badge>
+          <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-500 font-mono text-[11px] gap-1 px-2.5 py-0.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping inline-block" />
+            Live Terminal
+          </Badge>
+        </div>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
+          {greeting}, Trader
+        </h1>
+        <p className="text-sm text-muted-foreground italic font-medium max-w-2xl">
+          "{quote}"
+        </p>
+      </div>
+
+      <div className="flex items-center gap-3 shrink-0">
+        <div className="text-right hidden sm:block font-mono">
+          <div className="text-xs text-muted-foreground uppercase font-semibold">Gemini 2.0 Engine</div>
+          <div className="text-sm font-bold text-emerald-500 flex items-center gap-1 justify-end">
+            <ShieldCheck className="h-4 w-4" />
+            Operational
+          </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }
+

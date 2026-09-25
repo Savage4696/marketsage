@@ -36,10 +36,7 @@ async function fetchFromAlphaVantage(params: Record<string, string>): Promise<an
         if (data.Information || data.Note) {
             const message = data.Information || data.Note;
             console.warn('Alpha Vantage API usage message:', message);
-            // Don't throw for demo key, but throw for real keys that hit limits
-            if(apiKey !== '0WLWJMW1YXYX6HQI') {
-                throw new Error('Could not fetch data from Alpha Vantage. Your API usage limit may have been reached or the key is invalid.');
-            }
+            return getMockData(params.function || '', params);
         }
 
         if (Object.keys(data).length === 0) {

@@ -226,3 +226,65 @@ export type SupportAgentInput = {
 export type SupportAgentOutput = {
     response: string;
 };
+
+// SaaS & Bloomberg Terminal SaaS Extensions
+export type SaaSPlanTier = 'starter' | 'pro_trader' | 'terminal_enterprise';
+
+export type BacktestInput = {
+  portfolioValue: number;
+  allocations: { symbol: string; weightPct: number }[];
+  stressScenario: '2008_CRASH' | 'FED_RATE_HIKE' | 'TECH_CORRECTION' | 'STAGFLATION';
+};
+
+export type BacktestOutput = {
+  simulatedPortfolioValue: number;
+  valueAtRisk95: number;
+  sharpeRatio: number;
+  maxDrawdownPct: number;
+  aiHedgingStrategy: string;
+};
+
+export type WatchlistItem = {
+  symbol: string;
+  name: string;
+  price: number;
+  change24h: number;
+  alertPriceUpper?: number;
+  alertPriceLower?: number;
+  isAlertActive?: boolean;
+};
+
+export type OrderBookLevel = {
+  price: number;
+  size: number;
+  total: number;
+};
+
+export type Level2DepthData = {
+  bids: OrderBookLevel[];
+  asks: OrderBookLevel[];
+  spread: number;
+  bidAskRatio: number;
+};
+
+// Genkit Macro AI Copilot Types
+export type MacroScenarioInput = {
+  scenarioName: string;
+  portfolioTickers: string[];
+};
+
+export type MacroImpactDetail = {
+  ticker: string;
+  projectedReturnPct: number;
+  riskFactor: string;
+  sensitivityTier: 'HIGH' | 'MEDIUM' | 'LOW';
+  hedgingAction: string;
+};
+
+export type MacroScenarioOutput = {
+  scenarioTitle: string;
+  macroSummary: string;
+  projectedPortfolioImpactPct: number;
+  assetImpacts: MacroImpactDetail[];
+  institutionalRecommendation: string;
+};

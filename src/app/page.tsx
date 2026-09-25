@@ -28,6 +28,15 @@ const DynamicElearning = dynamic(() => import('@/components/e-learning-page').th
 const DynamicScreener = dynamic(() => import('@/components/screener-page').then(mod => mod.ScreenerPage), {
   loading: () => <div className="space-y-4"><Skeleton className="h-16 w-full" /><Skeleton className="h-64 w-full" /></div>,
 });
+const DynamicRiskEngine = dynamic(() => import('@/components/risk-engine-view').then(mod => mod.RiskEngineView), {
+  loading: () => <div className="space-y-4"><Skeleton className="h-32 w-full" /><Skeleton className="h-96 w-full" /></div>,
+});
+const DynamicTerminalDialog = dynamic(() => import('@/components/terminal-command-dialog').then(mod => mod.TerminalCommandDialog), {
+  ssr: false,
+});
+const DynamicPricingModal = dynamic(() => import('@/components/pricing-modal').then(mod => mod.PricingModal), {
+  ssr: false,
+});
 
 
 function DashboardViewSkeleton() {
@@ -59,6 +68,8 @@ export default function DashboardPage() {
   const [activeView, setActiveView] = React.useState('dashboard');
   const [selectedMarkets, setSelectedMarkets] = React.useState<string[]>(['stocks']);
   const [scriptsLoaded, setScriptsLoaded] = React.useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = React.useState(false);
+  const [isPricingOpen, setIsPricingOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -87,11 +98,25 @@ export default function DashboardPage() {
       }
     }
   }, []);
+
+  // Global Bloomberg Command Palette shortcut (Cmd+K / Ctrl+K)
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
   
   const renderContent = () => {
     switch(activeView) {
       case 'dashboard':
         return <DynamicDashboardView selectedMarkets={selectedMarkets} scriptsLoaded={scriptsLoaded} />;
+      case 'risk':
+        return <DynamicRiskEngine />;
       case 'heatmap':
         return <DynamicHeatmap scriptsLoaded={scriptsLoaded} />;
       case 'calendar':
@@ -115,14 +140,32 @@ export default function DashboardPage() {
           onViewChange={setActiveView}
           selectedMarkets={selectedMarkets}
           onSelectionChange={setSelectedMarkets}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          onOpenPricing={() => setIsPricingOpen(true)}
         />
         <SidebarInset className="flex-1">
-          <DashboardHeader />
+          <DashboardHeader 
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+            onOpenPricing={() => setIsPricingOpen(true)}
+          />
           <main className="p-4 sm:p-6 lg:p-8 space-y-6">
             {renderContent()}
           </main>
           <SupportAgent />
         </SidebarInset>
+
+        <DynamicTerminalDialog 
+          open={isCommandPaletteOpen}
+          onOpenChange={setIsCommandPaletteOpen}
+          onNavigate={(view) => {
+            setActiveView(view);
+          }}
+        />
+
+        <DynamicPricingModal
+          open={isPricingOpen}
+          onOpenChange={setIsPricingOpen}
+        />
       </div>
     </SidebarProvider>
   );

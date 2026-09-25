@@ -9,7 +9,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { searchYouTubeVideos } from '@/services/youtube-service';
-import type { GetLearningVideosInput, LearningVideo } from '@/lib/types';
+import type { GetLearningVideosInput, GetLearningVideosOutput, LearningVideo } from '@/lib/types';
 
 // Define the schema for a single video from the YouTube service
 const YouTubeVideoSchema = z.object({
@@ -85,7 +85,17 @@ const getLearningVideosFlow = ai.defineFlow(
   }
 );
 
-// Exported wrapper function
 export async function getLearningVideos(input: GetLearningVideosInput): Promise<GetLearningVideosOutput> {
-  return getLearningVideosFlow(input);
+  try {
+    return await getLearningVideosFlow(input);
+  } catch (error) {
+    console.warn('Genkit learning videos flow failed, fetching directly from YouTube service:', error);
+    const videos = await searchYouTubeVideos(input.topic);
+    return {
+      videos: videos.map((v) => ({
+        ...v,
+        reasoning: v.reasoning || `Curated for trading strategies matching "${input.topic}".`,
+      })),
+    };
+  }
 }

@@ -8,7 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 import type { GenerateMarketInsightsInput, GenerateMarketInsightsOutput } from '@/lib/types';
 import { getLatestCryptoListings } from '@/services/coinmarketcap-service';
 import { getLatestForexRate } from '@/services/fxapi-service';

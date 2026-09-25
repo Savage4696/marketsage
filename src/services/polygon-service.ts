@@ -40,14 +40,11 @@ async function fetchFromPolygon(endpoint: string, params: Record<string, string>
     params['apiKey'] = apiKey;
     url.search = new URLSearchParams(params).toString();
     
-    // Dynamically import node-fetch
-    const fetch = (await import('node-fetch')).default;
-
     try {
         const response = await fetch(url.toString(), {
              next: { revalidate: 60 } // Cache for 60 seconds
-        });
-        const data: PolygonAggsResponse = await response.json();
+        } as RequestInit);
+        const data = (await response.json()) as PolygonAggsResponse;
 
         if (!response.ok || data.status === 'ERROR') {
             const errorMsg = data.message || `API request failed with status ${response.status}`;

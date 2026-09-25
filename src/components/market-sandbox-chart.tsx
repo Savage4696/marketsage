@@ -209,66 +209,98 @@ export function MarketSandboxChart() {
     }
 
 
+    const riskAmount = Math.abs(recommendation.entryPrice - recommendation.stopLoss);
+    const rewardAmount = Math.abs(recommendation.takeProfit - recommendation.entryPrice);
+    const rrRatio = riskAmount > 0 ? (rewardAmount / riskAmount).toFixed(2) : '1.50';
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
-            <div className="md:col-span-1 flex flex-col items-center justify-center space-y-2">
-                <h3 className="text-sm font-semibold text-muted-foreground">Signal</h3>
-                <Badge className={cn("text-2xl font-bold px-6 py-2", isBuy ? "bg-green-500 hover:bg-green-600" : isSell ? "bg-red-500 hover:bg-red-600" : "bg-gray-500 hover:bg-gray-600")}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-5 border rounded-xl bg-card/60 backdrop-blur-sm shadow-sm">
+            <div className="md:col-span-1 flex flex-col items-center justify-center space-y-2 p-4 rounded-lg bg-muted/40 border">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">AI Signal</h3>
+                <Badge className={cn("text-2xl font-bold px-6 py-2 shadow-sm", isBuy ? "bg-emerald-500 hover:bg-emerald-600 text-white" : isSell ? "bg-rose-500 hover:bg-rose-600 text-white" : "bg-slate-500 hover:bg-slate-600 text-white")}>
                     {recommendation.signal}
                 </Badge>
+                {(isBuy || isSell) && (
+                  <Badge variant="outline" className="text-xs font-mono border-primary/30 text-primary">
+                    R:R Ratio {rrRatio} : 1
+                  </Badge>
+                )}
             </div>
-            <div className="md:col-span-2 grid grid-cols-3 gap-4 text-center">
-                <div>
-                    <Label className="text-xs text-muted-foreground">Entry Price</Label>
-                    <p className="text-lg font-bold">${recommendation.entryPrice.toFixed(2)}</p>
+            <div className="md:col-span-2 grid grid-cols-3 gap-3 text-center">
+                <div className="p-3 rounded-lg bg-muted/30 border">
+                    <Label className="text-xs text-muted-foreground uppercase font-semibold">Entry Price</Label>
+                    <p className="text-xl font-bold font-mono text-foreground">${recommendation.entryPrice.toFixed(2)}</p>
                 </div>
-                <div>
-                    <Label className="text-xs text-muted-foreground">Stop Loss</Label>
-                    <p className="text-lg font-bold text-red-500">${recommendation.stopLoss.toFixed(2)}</p>
+                <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                    <Label className="text-xs text-rose-500 uppercase font-semibold">Stop Loss</Label>
+                    <p className="text-xl font-bold font-mono text-rose-500">${recommendation.stopLoss.toFixed(2)}</p>
                 </div>
-                <div>
-                    <Label className="text-xs text-muted-foreground">Take Profit</Label>
-                    <p className="text-lg font-bold text-green-500">${recommendation.takeProfit.toFixed(2)}</p>
-                </div>
-            </div>
-            <div className="md:col-span-3">
-                <Label className="text-xs font-semibold">Confidence</Label>
-                <div className="flex items-center gap-2">
-                    <Progress value={recommendation.confidence} className="w-full" />
-                    <span className="font-bold text-sm text-muted-foreground">{recommendation.confidence.toFixed(0)}%</span>
+                <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                    <Label className="text-xs text-emerald-500 uppercase font-semibold">Take Profit</Label>
+                    <p className="text-xl font-bold font-mono text-emerald-500">${recommendation.takeProfit.toFixed(2)}</p>
                 </div>
             </div>
             <div className="md:col-span-3">
-                <Label className="text-xs font-semibold">Rationale</Label>
-                <p className="text-sm text-muted-foreground italic">"{recommendation.rationale}"</p>
+                <div className="flex justify-between items-center mb-1">
+                  <Label className="text-xs font-semibold uppercase text-muted-foreground">Analysis Confidence</Label>
+                  <span className="font-bold text-xs font-mono text-primary">{recommendation.confidence.toFixed(0)}%</span>
+                </div>
+                <Progress value={recommendation.confidence} className="h-2 w-full" />
+            </div>
+            <div className="md:col-span-3 pt-1">
+                <Label className="text-xs font-semibold uppercase text-muted-foreground">Rationale & Strategy</Label>
+                <p className="text-sm text-foreground/90 mt-1 leading-relaxed bg-muted/20 p-3 rounded-lg border italic">
+                  "{recommendation.rationale}"
+                </p>
             </div>
         </div>
     )
   }
 
+  const quickSymbols = ['NASDAQ:AAPL', 'NASDAQ:NVDA', 'NASDAQ:TSLA', 'BINANCE:BTCUSDT', 'FX:EURUSD', 'NASDAQ:AMZN'];
+
   return (
     <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
-      <Card>
+      <Card className="border-border/60 shadow-sm">
         <CardHeader>
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+            <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
                 <div>
-                    <CardTitle>Market Sandbox</CardTitle>
-                    <CardDescription>Live market chart and AI analysis tools.</CardDescription>
+                    <CardTitle className="text-xl flex items-center gap-2">
+                      Market Sandbox Chart
+                    </CardTitle>
+                    <CardDescription>Live interactive trading view and technical AI engine.</CardDescription>
                 </div>
-                <form onSubmit={handleSymbolSubmit} className="flex items-center gap-2 w-full sm:w-auto">
-                    <Input 
-                        placeholder="e.g. NASDAQ:TSLA"
-                        value={symbolInput}
-                        onChange={(e) => setSymbolInput(e.target.value)}
-                        className="w-full sm:w-[150px]"
-                    />
-                    <Button type="submit" size="icon" aria-label="Change Symbol">
-                        <ArrowRight className="h-4 w-4" />
-                    </Button>
-                </form>
+                
+                <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+                      {quickSymbols.map(sym => (
+                        <Button
+                          key={sym}
+                          variant={currentSymbol === sym ? "default" : "outline"}
+                          size="sm"
+                          className="h-7 text-xs font-mono px-2.5 rounded-lg"
+                          onClick={() => handleSymbolChange(sym)}
+                        >
+                          {sym.replace(/.*:/, '')}
+                        </Button>
+                      ))}
+                    </div>
+
+                    <form onSubmit={handleSymbolSubmit} className="flex items-center gap-1.5 w-full sm:w-auto">
+                        <Input 
+                            placeholder="Symbol e.g. TSLA"
+                            value={symbolInput}
+                            onChange={(e) => setSymbolInput(e.target.value)}
+                            className="w-full sm:w-[130px] h-8 text-xs font-mono"
+                        />
+                        <Button type="submit" size="sm" className="h-8 px-2.5" aria-label="Change Symbol">
+                            <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                    </form>
+                </div>
             </div>
         </CardHeader>
-        <CardContent className="h-[500px] p-0">
+        <CardContent className="h-[500px] p-0 border-y">
           <div key={`${theme}-${currentSymbol}`} className="h-full w-full">
             <TradingViewWidget symbol={currentSymbol} timeframe={timeframe} onSymbolChange={handleSymbolChange}/>
           </div>

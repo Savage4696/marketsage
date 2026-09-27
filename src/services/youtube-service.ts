@@ -53,11 +53,16 @@ export async function searchYouTubeVideos(query: string, maxResults: number = 10
           'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?w=800&auto=format&fit=crop&q=80',
         ];
 
+        const ytThumbnail =
+          item.snippet?.thumbnails?.high?.url ||
+          item.snippet?.thumbnails?.medium?.url ||
+          item.snippet?.thumbnails?.default?.url;
+
         return {
           id: videoId,
           title: decodeHTMLEntities(item.snippet?.title || 'Trading Masterclass'),
           description: decodeHTMLEntities(item.snippet?.description || 'Learn technical analysis, chart patterns, and risk management.'),
-          thumbnailUrl: fallbackThumbnails[index % fallbackThumbnails.length],
+          thumbnailUrl: ytThumbnail || fallbackThumbnails[index % fallbackThumbnails.length],
         };
       });
 

@@ -18,6 +18,7 @@ type TerminalCommandDialogProps = {
 
 const commands = [
   { code: 'DASH', name: 'Main Overview Terminal', category: 'VIEW', target: 'dashboard', icon: Terminal },
+  { code: 'RESEARCH', name: 'Live Web Market Research (Exa/Qwen/Gemini)', category: 'AI TOOL', target: 'dashboard', icon: Sparkles },
   { code: 'RISK', name: 'Institutional Risk & Stress Tester', category: 'TOOL', target: 'risk', icon: ShieldAlert },
   { code: 'HEAT', name: 'S&P 500 Market Heatmap', category: 'VIEW', target: 'heatmap', icon: Flame },
   { code: 'NEWS', name: 'AI Real-Time News Feed', category: 'VIEW', target: 'stories', icon: Newspaper },

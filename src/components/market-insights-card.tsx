@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -7,12 +6,29 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Sparkles, Compass, Upload, WandSparkles, Loader2, Image as ImageIcon, XCircle, Lightbulb } from 'lucide-react';
+import {
+  Sparkles,
+  Compass,
+  Upload,
+  WandSparkles,
+  Loader2,
+  Image as ImageIcon,
+  XCircle,
+  Lightbulb,
+  Globe,
+  Search,
+  ExternalLink,
+  ShieldCheck,
+  AlertTriangle,
+  Cpu,
+} from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
 import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
+import { executeMarketResearch, MarketResearchOutput } from '@/ai/flows/market-research-flow';
 import type { InsightDetail } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type MarketInsightsCardProps = {
   selectedMarkets: string[];
@@ -25,21 +41,40 @@ const presetPrompts = [
   "Candlestick Patterns",
 ];
 
+const researchPresets = [
+  "NVIDIA Blackwell Demand & Hyperscaler CapEx",
+  "Fed Rate Cut Path & Inflation CPI",
+  "Bitcoin Spot ETF Institutional Inflows",
+  "Crude Oil & Geopolitical Risk Premium",
+];
+
 export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps) {
+  const [activeTab, setActiveTab] = React.useState<'macro' | 'research' | 'vision'>('macro');
+
+  // Macro Insights State
+  const [isGenerating, setIsGenerating] = React.useState(false);
+  const [insights, setInsights] = React.useState<InsightDetail[] | null>(null);
+
+  // Vision State
   const [imageFile, setImageFile] = React.useState<File | null>(null);
   const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const [prompt, setPrompt] = React.useState('');
-  const [isGenerating, setIsGenerating] = React.useState(false);
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
-  const [insights, setInsights] = React.useState<InsightDetail[] | null>(null);
   const [chartAnalysis, setChartAnalysis] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  // Live Web Research State
+  const [researchQuery, setResearchQuery] = React.useState('NVIDIA Blackwell demand and AI infrastructure CapEx');
+  const [isResearching, setIsResearching] = React.useState(false);
+  const [researchResult, setResearchResult] = React.useState<MarketResearchOutput | null>(null);
+  const [preferredModel, setPreferredModel] = React.useState<'qwen' | 'gemini'>('qwen');
+
   const { toast } = useToast();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      if (file.size > 4 * 1024 * 1024) { // 4MB limit
+      if (file.size > 4 * 1024 * 1024) {
         toast({
           variant: "destructive",
           title: "Image Too Large",
@@ -67,7 +102,6 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
     if (imagePreview) {
       setIsAnalyzing(true);
       setChartAnalysis(null);
-      setInsights(null);
       try {
         const result = await analyzeChartImage({ imageDataUri: imagePreview, prompt });
         setChartAnalysis(result.analysis);
@@ -76,7 +110,7 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
         toast({
           variant: "destructive",
           title: "Error Analyzing Image",
-          description: error instanceof Error ? error.message : "An unexpected error occurred. Please try again later.",
+          description: error instanceof Error ? error.message : "An unexpected error occurred.",
         });
       } finally {
         setIsAnalyzing(false);
@@ -95,7 +129,6 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
     }
     setIsGenerating(true);
     setInsights(null);
-    setChartAnalysis(null);
     try {
       const result = await generateMarketInsights({ marketCategories: selectedMarkets });
       setInsights(result.insights);
@@ -104,52 +137,112 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
       toast({
         variant: "destructive",
         title: "Error Generating Insights",
-        description: error instanceof Error ? error.message : "An unexpected error occurred. Please try again later.",
+        description: error instanceof Error ? error.message : "An unexpected error occurred.",
       });
     } finally {
       setIsGenerating(false);
     }
   };
-  
-  const totalLoading = isAnalyzing || isGenerating;
+
+  const handleExecuteResearch = async (overrideQuery?: string) => {
+    const targetQuery = overrideQuery || researchQuery;
+    if (!targetQuery.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Query Required",
+        description: "Please enter a market research topic or select a preset.",
+      });
+      return;
+    }
+
+    setIsResearching(true);
+    try {
+      const output = await executeMarketResearch({
+        query: targetQuery,
+        preferredModel,
+        maxSources: 5,
+      });
+      setResearchResult(output);
+      toast({
+        title: "Live Web Intelligence Synthesized",
+        description: `Grounded via ${output.searchEngine} • Analyzed by ${output.provider}`,
+      });
+    } catch (error) {
+      console.error("Error executing market research:", error);
+      toast({
+        variant: "destructive",
+        title: "Research Failed",
+        description: error instanceof Error ? error.message : "Multi-model research failed.",
+      });
+    } finally {
+      setIsResearching(false);
+    }
+  };
+
   const defaultAccordionValue = insights && insights.length > 0 ? [insights[0].category] : [];
 
   return (
-    <Card className="w-full flex flex-col min-h-[420px] border-border/60 shadow-sm">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+    <Card className="w-full flex flex-col min-h-[460px] border-border/60 shadow-sm">
+      <CardHeader className="pb-3 border-b bg-muted/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <CardTitle className="flex items-center gap-2 text-xl">
-              <Sparkles className="h-5 w-5 text-accent" />
-              AI Market Insights & Vision
+            <CardTitle className="text-lg flex items-center gap-2 font-bold tracking-tight">
+              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+              AI Market Intelligence & Live Research
             </CardTitle>
-            <CardDescription>Predictive thesis generation & computer-vision chart analysis.</CardDescription>
+            <CardDescription className="text-xs mt-0.5">
+              Multi-model macro analysis, Exa live web telemetry, and chart computer vision.
+            </CardDescription>
           </div>
-          <div className="flex items-center gap-1.5">
-            {selectedMarkets.map(m => (
-              <Badge key={m} variant="secondary" className="capitalize text-xs font-normal">
-                {m}
-              </Badge>
-            ))}
-          </div>
+
+          {/* Tab Navigation */}
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-auto">
+            <TabsList className="grid grid-cols-3 h-8 text-xs p-1">
+              <TabsTrigger value="macro" className="text-xs px-2.5 py-1">
+                Macro Theses
+              </TabsTrigger>
+              <TabsTrigger value="research" className="text-xs px-2.5 py-1 flex items-center gap-1">
+                <Globe className="h-3 w-3 text-primary" />
+                Live Research
+              </TabsTrigger>
+              <TabsTrigger value="vision" className="text-xs px-2.5 py-1 flex items-center gap-1">
+                <ImageIcon className="h-3 w-3" />
+                Chart Vision
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
       </CardHeader>
 
-      <CardContent className="flex-grow space-y-4">
-        {totalLoading ? (
-          <div className="space-y-4 py-6">
-            <div className="flex items-center gap-2 text-sm text-primary font-medium">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Analyzing market data feeds and chart structures...
+      <CardContent className="flex-grow p-4">
+        {/* TAB 1: Macro Theses */}
+        {activeTab === 'macro' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground font-medium">Selected Markets:</span>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedMarkets.map((m) => (
+                  <Badge key={m} variant="secondary" className="capitalize text-xs font-normal">
+                    {m}
+                  </Badge>
+                ))}
+              </div>
             </div>
-            <Skeleton className="h-6 w-full rounded-lg" />
-            <Skeleton className="h-16 w-full rounded-lg" />
-            <Skeleton className="h-12 w-4/5 rounded-lg" />
-          </div>
-        ) : insights ? (
-            <Accordion type="multiple" defaultValue={defaultAccordionValue} className="w-full">
+
+            {isGenerating ? (
+              <div className="space-y-4 py-8">
+                <div className="flex items-center gap-2 text-sm text-primary font-medium">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Synthesizing multi-asset macroeconomic trends...
+                </div>
+                <Skeleton className="h-6 w-full rounded-lg" />
+                <Skeleton className="h-20 w-full rounded-lg" />
+                <Skeleton className="h-16 w-4/5 rounded-lg" />
+              </div>
+            ) : insights ? (
+              <Accordion type="multiple" defaultValue={defaultAccordionValue} className="w-full">
                 {insights.map((insight) => (
-                    <AccordionItem value={insight.category} key={insight.category} className="border-b last:border-b-0">
+                  <AccordionItem value={insight.category} key={insight.category} className="border-b last:border-b-0">
                     <AccordionTrigger className="text-base font-semibold py-3 hover:text-primary transition-colors">
                       <span className="flex items-center gap-2">
                         <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-0 font-normal">
@@ -159,91 +252,228 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
                       </span>
                     </AccordionTrigger>
                     <AccordionContent className="space-y-3 pt-2 text-sm">
-                        <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-                          <h4 className="font-semibold text-xs text-primary uppercase tracking-wider mb-1">Primary Thesis</h4>
-                          <p className="text-foreground/90 leading-relaxed">{insight.thesis}</p>
+                      <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
+                        <h4 className="font-semibold text-xs text-primary uppercase tracking-wider mb-1">Primary Thesis</h4>
+                        <p className="text-foreground/90 leading-relaxed">{insight.thesis}</p>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="p-3 rounded-lg bg-muted/30 border">
+                          <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-1">Key Drivers</h4>
+                          <p className="text-foreground/80 leading-relaxed">{insight.drivers}</p>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          <div className="p-3 rounded-lg bg-muted/30 border">
-                            <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-1">Key Drivers</h4>
-                            <p className="text-foreground/80 leading-relaxed">{insight.drivers}</p>
-                          </div>
-                          <div className="p-3 rounded-lg bg-muted/30 border">
-                            <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-1">Upcoming Catalysts</h4>
-                            <p className="text-foreground/80 leading-relaxed">{insight.catalysts}</p>
-                          </div>
+                        <div className="p-3 rounded-lg bg-muted/30 border">
+                          <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-1">Upcoming Catalysts</h4>
+                          <p className="text-foreground/80 leading-relaxed">{insight.catalysts}</p>
                         </div>
-                        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400">
-                          <h4 className="font-semibold text-xs uppercase tracking-wider mb-1 flex items-center gap-1">
-                            <Lightbulb className="h-3.5 w-3.5" />
-                            Contrarian Risk View
-                          </h4>
-                          <p className="leading-relaxed">{insight.contrarianView}</p>
-                        </div>
+                      </div>
+                      <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400">
+                        <h4 className="font-semibold text-xs uppercase tracking-wider mb-1 flex items-center gap-1">
+                          <Lightbulb className="h-3.5 w-3.5" />
+                          Contrarian Risk View
+                        </h4>
+                        <p className="leading-relaxed">{insight.contrarianView}</p>
+                      </div>
                     </AccordionContent>
-                    </AccordionItem>
+                  </AccordionItem>
                 ))}
-            </Accordion>
-        ) : chartAnalysis ? (
-            <div className="p-4 rounded-xl bg-muted/20 border prose prose-sm max-w-none text-foreground whitespace-pre-wrap font-sans leading-relaxed">
-              <h3 className="text-base font-bold text-primary mb-2 flex items-center gap-2">
-                <ImageIcon className="h-4 w-4" />
-                Vision AI Chart Breakdown
-              </h3>
-              {chartAnalysis}
-            </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-xl h-full bg-muted/10">
-            <Compass className="h-10 w-10 text-primary/60 mb-3 animate-pulse" />
-            <p className="text-base font-semibold text-foreground">Ready for AI Market Intelligence?</p>
-            <p className="text-xs text-muted-foreground max-w-md mt-1">
-              Select your market preferences in the sidebar to generate macro insights, or upload a chart screenshot below for vision analysis.
-            </p>
+              </Accordion>
+            ) : (
+              <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-xl h-full bg-muted/10">
+                <Compass className="h-10 w-10 text-primary/60 mb-3 animate-pulse" />
+                <p className="text-base font-semibold text-foreground">Ready for Macro Theses?</p>
+                <p className="text-xs text-muted-foreground max-w-md mt-1">
+                  Select your market preferences in the sidebar and click generate below.
+                </p>
+              </div>
+            )}
           </div>
         )}
-      </CardContent>
 
-      <CardFooter className="flex flex-col items-start gap-4 border-t pt-4">
-         <Button onClick={handleGenerateInsights} disabled={totalLoading} className="w-full font-semibold shadow-sm">
-            {isGenerating ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        {/* TAB 2: Live Web Research (Exa / Qwen 3.8 / Gemini) */}
+        {activeTab === 'research' && (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search live market intelligence, breaking macro, earnings..."
+                    value={researchQuery}
+                    onChange={(e) => setResearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleExecuteResearch();
+                    }}
+                    className="pl-9 text-xs"
+                    disabled={isResearching}
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs font-mono"
+                    onClick={() => setPreferredModel(preferredModel === 'qwen' ? 'gemini' : 'qwen')}
+                    title="Click to toggle primary AI model"
+                  >
+                    <Cpu className="h-3.5 w-3.5 mr-1 text-primary" />
+                    {preferredModel === 'qwen' ? 'Primary: Qwen 3.8' : 'Primary: Gemini 2.5'}
+                  </Button>
+                  <Button
+                    onClick={() => handleExecuteResearch()}
+                    disabled={isResearching || !researchQuery.trim()}
+                    className="text-xs font-semibold shadow-sm"
+                  >
+                    {isResearching ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                    ) : (
+                      <Globe className="h-3.5 w-3.5 mr-1.5 text-accent" />
+                    )}
+                    Research
+                  </Button>
+                </div>
+              </div>
+
+              {/* Research Preset Pills */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-[10px] text-muted-foreground font-medium mr-1">Trending:</span>
+                {researchPresets.map((preset) => (
+                  <button
+                    key={preset}
+                    onClick={() => {
+                      setResearchQuery(preset);
+                      handleExecuteResearch(preset);
+                    }}
+                    className="text-[10px] px-2 py-0.5 rounded-full border border-border/80 bg-muted/40 hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-all text-muted-foreground"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {isResearching ? (
+              <div className="space-y-4 py-8">
+                <div className="flex items-center gap-2 text-sm text-primary font-medium">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Querying live web telemetry via Exa & synthesizing multi-model intelligence...
+                </div>
+                <Skeleton className="h-8 w-full rounded-lg" />
+                <Skeleton className="h-28 w-full rounded-lg" />
+                <Skeleton className="h-16 w-3/4 rounded-lg" />
+              </div>
+            ) : researchResult ? (
+              <div className="space-y-4">
+                {/* Meta Header */}
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-muted/30 border text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="font-mono text-[10px]">
+                      {researchResult.provider}
+                    </Badge>
+                    <Badge variant="secondary" className="text-[10px] flex items-center gap-1">
+                      <Globe className="h-3 w-3 text-primary" />
+                      {researchResult.searchEngine}
+                    </Badge>
+                    {researchResult.fallbackTriggered ? (
+                      <Badge variant="destructive" className="text-[10px] flex items-center gap-1">
+                        <AlertTriangle className="h-3 w-3" />
+                        Failover Active
+                      </Badge>
+                    ) : (
+                      <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] flex items-center gap-1">
+                        <ShieldCheck className="h-3 w-3" />
+                        Zero-Fault Dual Pipeline
+                      </Badge>
+                    )}
+                  </div>
+                  <span className="text-[10px] text-muted-foreground font-mono">
+                    {new Date(researchResult.timestamp).toLocaleTimeString()}
+                  </span>
+                </div>
+
+                {/* Research Body */}
+                <div className="p-4 rounded-xl bg-muted/20 border text-sm text-foreground whitespace-pre-wrap font-sans leading-relaxed">
+                  {researchResult.analysis}
+                </div>
+
+                {/* Live Grounded Citations */}
+                {researchResult.sources.length > 0 && (
+                  <div className="p-3 rounded-lg bg-muted/30 border space-y-2">
+                    <h5 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                      <Globe className="h-3.5 w-3.5 text-primary" />
+                      Grounded Real-Time Sources
+                    </h5>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
+                      {researchResult.sources.map((src, idx) => (
+                        <a
+                          key={idx}
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-start justify-between gap-2 p-2 rounded-md bg-background/80 hover:bg-background border hover:border-primary/50 transition-all group"
+                        >
+                          <div className="overflow-hidden">
+                            <p className="text-xs font-medium truncate text-foreground group-hover:text-primary transition-colors">
+                              {src.title || src.url}
+                            </p>
+                            <p className="text-[10px] text-muted-foreground truncate mt-0.5">
+                              {src.source} • {src.snippet.slice(0, 70)}...
+                            </p>
+                          </div>
+                          <ExternalLink className="h-3 w-3 text-muted-foreground group-hover:text-primary shrink-0 mt-0.5" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : (
-              <Sparkles className="mr-2 h-4 w-4" />
+              <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-xl h-full bg-muted/10">
+                <Globe className="h-10 w-10 text-primary/60 mb-3 animate-pulse" />
+                <p className="text-base font-semibold text-foreground">Live Web Market Research Engine</p>
+                <p className="text-xs text-muted-foreground max-w-md mt-1">
+                  Enter any stock, crypto, or macroeconomic topic above to search live web data via Exa with dual-model synthesis across Qwen 3.8 and Gemini 2.5.
+                </p>
+              </div>
             )}
-            Generate Market Insights
-          </Button>
+          </div>
+        )}
 
-        <div className="w-full flex items-center gap-3">
-          <div className="h-px bg-border flex-1" />
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Or Analyze Chart Image</span>
-          <div className="h-px bg-border flex-1" />
-        </div>
-        
-        <div className="w-full space-y-3">
-           <div className="flex flex-col sm:flex-row w-full items-stretch sm:items-center gap-3">
-              <div 
-                className="relative flex-shrink-0 h-24 w-full sm:w-36 border-2 border-dashed rounded-xl flex items-center justify-center text-muted-foreground hover:bg-muted/40 cursor-pointer transition-colors"
+        {/* TAB 3: Vision AI Chart */}
+        {activeTab === 'vision' && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row w-full items-stretch sm:items-center gap-3">
+              <div
+                className="relative flex-shrink-0 h-28 w-full sm:w-44 border-2 border-dashed rounded-xl flex items-center justify-center text-muted-foreground hover:bg-muted/40 cursor-pointer transition-colors"
                 onClick={() => fileInputRef.current?.click()}
               >
-                  <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp" className="sr-only"/>
-                  {imagePreview ? (
-                      <div className="relative h-full w-full p-1">
-                        <img src={imagePreview} alt="Chart preview" className="h-full w-full object-cover rounded-lg" />
-                        <button 
-                          type="button"
-                          onClick={(e) => { e.stopPropagation(); handleClearImage(); }}
-                          className="absolute -top-1 -right-1 bg-background text-destructive rounded-full"
-                        >
-                          <XCircle className="h-5 w-5" />
-                        </button>
-                      </div>
-                  ) : (
-                      <div className="text-center p-2">
-                          <Upload className="mx-auto h-5 w-5 text-primary mb-1"/>
-                          <p className="text-xs font-medium text-foreground">Upload Chart</p>
-                          <p className="text-[10px] text-muted-foreground">PNG, JPG up to 4MB</p>
-                      </div>
-                  )}
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="image/png, image/jpeg, image/webp"
+                  className="sr-only"
+                />
+                {imagePreview ? (
+                  <div className="relative h-full w-full p-1">
+                    <img src={imagePreview} alt="Chart preview" className="h-full w-full object-cover rounded-lg" />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleClearImage();
+                      }}
+                      className="absolute -top-1 -right-1 bg-background text-destructive rounded-full shadow"
+                    >
+                      <XCircle className="h-5 w-5" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-center p-2">
+                    <Upload className="mx-auto h-5 w-5 text-primary mb-1" />
+                    <p className="text-xs font-medium text-foreground">Upload Chart</p>
+                    <p className="text-[10px] text-muted-foreground">PNG, JPG up to 4MB</p>
+                  </div>
+                )}
               </div>
 
               <div className="flex-1 space-y-2">
@@ -253,13 +483,13 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   className="w-full text-xs"
-                  disabled={!imageFile || totalLoading}
+                  disabled={!imageFile || isAnalyzing}
                 />
-                
+
                 {imageFile && (
                   <div className="flex flex-wrap gap-1.5">
                     <span className="text-[10px] text-muted-foreground self-center mr-1">Presets:</span>
-                    {presetPrompts.map(p => (
+                    {presetPrompts.map((p) => (
                       <Button
                         key={p}
                         type="button"
@@ -274,18 +504,44 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
                   </div>
                 )}
               </div>
-           </div>
+            </div>
 
-           <Button onClick={handleAnalyzeClick} disabled={!imageFile || totalLoading} variant="secondary" className="w-full">
+            <Button
+              onClick={handleAnalyzeClick}
+              disabled={!imageFile || isAnalyzing}
+              variant="secondary"
+              className="w-full font-semibold"
+            >
               {isAnalyzing ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
-                  <WandSparkles className="mr-2 h-4 w-4 text-accent" />
+                <WandSparkles className="mr-2 h-4 w-4 text-accent" />
               )}
-              Analyze Chart Image
+              Analyze Chart Image with Vision AI
+            </Button>
+
+            {chartAnalysis && (
+              <div className="p-4 rounded-xl bg-muted/20 border prose prose-sm max-w-none text-foreground whitespace-pre-wrap font-sans leading-relaxed">
+                <h3 className="text-base font-bold text-primary mb-2 flex items-center gap-2">
+                  <ImageIcon className="h-4 w-4" />
+                  Vision AI Technical Breakdown
+                </h3>
+                {chartAnalysis}
+              </div>
+            )}
+          </div>
+        )}
+      </CardContent>
+
+      {/* Footer only displayed on macro tab */}
+      {activeTab === 'macro' && (
+        <CardFooter className="border-t pt-3">
+          <Button onClick={handleGenerateInsights} disabled={isGenerating} className="w-full font-semibold shadow-sm">
+            {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+            Generate Macro Theses
           </Button>
-        </div>
-      </CardFooter>
+        </CardFooter>
+      )}
     </Card>
   );
 }

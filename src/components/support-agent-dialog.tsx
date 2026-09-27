@@ -26,11 +26,11 @@ type Message = {
 };
 
 const suggestedQuestions = [
+  "Run Live Market Research on NVIDIA Blackwell & AI demand",
+  "What is the latest Fed interest rate outlook?",
   "How do I generate an AI Trade Recommendation?",
   "How do I run a Portfolio Macro Stress Test?",
-  "How do I check live Web3 token balances & prices?",
   "How do I use the Bloomberg Command Palette (⌘K)?",
-  "How do I analyze a chart image using AI Vision?",
 ];
 
 

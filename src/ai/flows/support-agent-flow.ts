@@ -25,7 +25,24 @@ const SupportAgentOutputSchema = z.object({
   response: z.string().describe('The AI\'s helpful and conversational response.'),
 });
 
+import { executeMarketResearch } from '@/ai/flows/market-research-flow';
+
 export async function askSupportAgent(input: SupportAgentInput): Promise<SupportAgentOutput> {
+  const isResearchQuery = /(market research|live research|latest news|why is|what is happening with|what happened to|fed rate|earnings for|outlook for|sentiment on|breaking news|tell me about|analyze)/i.test(input.query);
+
+  if (isResearchQuery) {
+    try {
+      const research = await executeMarketResearch({ query: input.query, preferredModel: 'qwen' });
+      if (research && research.analysis) {
+        return {
+          response: `${research.analysis}\n\n*— Sourced via ${research.searchEngine} • Multi-Model Synthesis by ${research.provider}*`,
+        };
+      }
+    } catch (err) {
+      console.warn('Direct live research in Copilot failed, routing to standard agent flow:', err);
+    }
+  }
+
   return supportAgentFlow(input);
 }
 
@@ -38,11 +55,12 @@ const supportAgentPrompt = ai.definePrompt({
 Your ONLY job is to answer questions about how to use the MarketSage application. Do not answer general financial questions, provide investment advice, or go off-topic. If a user asks something outside your scope, politely decline and steer them back to using the app.
 
 **Application Features & FAQs:**
+- **Live Web Research Tool:** Grounded real-time market research powered by Exa Neural Search and DuckDuckGo with bi-directional fallback between Alibaba Qwen 3.8 and Google Gemini 2.5 Flash. Accessible via Market Insights card, Command Palette (⌘K RESEARCH), or by asking here directly!
 - **Dashboard:** Main workspace with AI Market Insights (investment thesis, catalysts, contrarian risks) and Finnhub Live News Feed.
 - **Market Sandbox:** TradingView candlestick charting suite with AI Trade Setup Generator (Entry, Stop Loss, Take Profit, Risk/Reward Ratio) and Deep Dive Financial Reports.
 - **Risk & Backtest Engine:** Quantitative macro portfolio stress tester with Value at Risk (VaR 95%), Sharpe Ratio, Expected Max Drawdown, and historical crisis scenario simulations.
 - **Ankr Web3 & Crypto Hub:** Real-time EVM wallet balance lookup and multichain token price tracking (ETH, BSC, Polygon, Arbitrum, Avalanche).
-- **Bloomberg Command Palette (⌘K):** Press ⌘K or Ctrl+K anytime to launch the terminal command dialog for instant symbol search, view navigation (RISK, HEATMAP, STORIES, CALENDAR), and shortcut triggers.
+- **Bloomberg Command Palette (⌘K):** Press ⌘K or Ctrl+K anytime to launch the terminal command dialog for instant symbol search, view navigation (RISK, RESEARCH, HEATMAP, STORIES, CALENDAR), and shortcut triggers.
 - **E-Learning Hub:** YouTube Data API v3 video search engine with an in-app privacy-enhanced video player modal.
 - **Chart Image Analysis (AI Vision):** Upload any stock/crypto chart image on the AI Market Insights card to receive multimodal technical analysis, indicator readings (RSI, MACD), and pattern identification.
 

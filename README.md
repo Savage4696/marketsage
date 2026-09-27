@@ -6,10 +6,12 @@ MarketSage is an advanced, multi-asset financial intelligence terminal that inte
 
 ## High-Level Capabilities
 
-### 1. AI Market Copilot & Vision Analysis
-- Automated Investment Theses: Generates market trend analysis, macroeconomic drivers, and risk assessments.
+### 1. AI Market Copilot, Live Web Research & Vision Analysis
+- Real-Time Live Web Research (Exa & Multi-Engine): Grounded financial research powered by Exa AI neural search, DuckDuckGo, and Finnhub with live citation extraction.
+- Dual-Model Zero-Fault Failover: Bi-directional orchestration between Alibaba Qwen 3.8 (`qwen/qwen3.8-flash`) and Google Gemini 2.5 Flash (`gemini-2.5-flash`) ensuring 100% operational resilience.
+- Automated Investment Theses: Generates multi-asset trend analysis, macroeconomic drivers, and contrarian risk viewpoints.
 - Multimodal Chart Analysis: Analyzes uploaded market chart images for pattern recognition and technical indicator interpretation.
-- AI Assistant: In-app conversational copilot for platform navigation and analysis support.
+- MarketSage Copilot: In-app conversational assistant for platform navigation, breaking news queries, and real-time research.
 
 ### 2. Market Terminal & Charting Suite
 - Interactive Technical Charts: Dynamic multi-timeframe price action visualization.
@@ -85,6 +87,9 @@ YOUTUBE_API_KEY=your_youtube_api_key
 # OpenRouter (Qwen 3.8 & Multi-Model LLM Inference)
 OPENROUTER_API_KEY=your_openrouter_api_key
 OPENROUTER_MODEL=qwen/qwen3.8-flash
+
+# Exa AI Neural Web Search (Real-Time Market Research)
+EXA_API_KEY=your_exa_api_key
 
 # Financial & Web3 Providers
 ALPHA_VANTAGE_API_KEY=your_alpha_vantage_api_key

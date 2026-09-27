@@ -12,7 +12,7 @@ export interface OpenRouterChatOptions {
 }
 
 const DEFAULT_OPENROUTER_KEY = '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';
-export const DEFAULT_QWEN_MODEL = 'qwen/qwen3.8-flash';
+const DEFAULT_QWEN_MODEL = 'qwen/qwen3.8-flash';
 
 /**
  * Executes a chat completion against OpenRouter API using Alibaba Qwen 3.8 / configured models.

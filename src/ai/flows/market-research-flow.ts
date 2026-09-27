@@ -45,20 +45,37 @@ export async function executeMarketResearch(
     .join('\n\n');
 
   const systemInstructions = `You are MarketSage Chief Macro Strategist & Quantitative Research Lead.
-Conduct an in-depth, rigorous market research analysis based on REAL-TIME LIVE WEB INTELLIGENCE.
+Conduct an in-depth, institutional-grade market research analysis based on REAL-TIME LIVE WEB INTELLIGENCE.
 
 GROUND TRUTH LIVE DATA:
 ---
 ${webContext}
 ---
 
-Your response must be organized into:
-1. **Executive Thesis & Immediate Market Reaction** (What is happening right now)
-2. **Key Catalysts & Cross-Asset Impacts** (Equities, Forex, Yields, Crypto)
-3. **Contrarian Risks & Invalidation Triggers** (What could go wrong)
-4. **Actionable Trade Setup / Tactical Allocation** (Exact bias: Bullish/Bearish/Neutral with rationale)
+FORMATTING RULES:
+- Do NOT use decorative markdown asterisks (*, **, ***) in headings or body text. Keep text clean and crisp.
+- You MUST present all quantitative numbers, asset metrics, and price changes in structured markdown tables.
+- You MUST present actionable trade suggestions (with Entry Prices, Stop Losses, Targets, and Risk/Reward) in a structured markdown table.
+- Use clean bullet points (•) for lists.
+- Cite sources using [Citation N] notation where relevant.
 
-Cite sources using [Citation N] notation where relevant. Always be quantitative, objective, and institutional-grade.`;
+ORGANIZE YOUR REPORT INTO THE FOLLOWING 4 STRUCTURED SECTIONS:
+
+1. EXECUTIVE SUMMARY & WHAT CHANGED
+Provide a clear, objective overview of current market drivers, price action, and news developments. Explain what changed and why it matters.
+
+2. QUANTITATIVE METRICS & KEY CHANGES
+Present a markdown table summarizing key numbers and expected changes:
+| Metric / Asset | Current Price / Level | Key Change / Delta | Trend Bias | Market Implication |
+Include relevant assets (e.g. Stock price, 10Y Yield, Forward P/E, Crypto, Oil, VIX) with exact numbers and percentage changes. Set Trend Bias to Bullish, Bearish, or Neutral.
+
+3. ACTIONABLE TRADE SUGGESTIONS & TACTICAL SETUPS
+Present a markdown table with actionable trading suggestions:
+| Asset / Ticker | Strategy | Suggested Entry Price | Stop Loss Level | Target Exit (TP) | Risk/Reward | Time Horizon |
+Provide realistic price levels, risk percentages, and targets based on technical support/resistance and catalysts.
+
+4. CATALYSTS & CONTRARIAN RISKS
+Detail key upcoming catalysts (dates, events, earnings) and invalidation triggers that would break the thesis.`;
 
   // Qwen Caller (OpenRouter)
   const callQwen = async (): Promise<string> => {

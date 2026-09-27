@@ -21,11 +21,13 @@ import {
   ShieldCheck,
   AlertTriangle,
   Cpu,
+  TrendingUp,
 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
 import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
 import { executeMarketResearch, MarketResearchOutput } from '@/ai/flows/market-research-flow';
+import { parseResearchContent } from '@/lib/utils';
 import type { InsightDetail } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -47,6 +49,107 @@ const researchPresets = [
   "Bitcoin Spot ETF Institutional Inflows",
   "Crude Oil & Geopolitical Risk Premium",
 ];
+
+function ResearchReportRenderer({ content }: { content: string }) {
+  const sections = parseResearchContent(content);
+
+  return (
+    <div className="space-y-4">
+      {sections.map((section, sIdx) => {
+        if (section.type === 'table') {
+          return (
+            <div key={sIdx} className="overflow-x-auto rounded-lg border border-border/70 bg-card/70 shadow-sm my-3">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-muted/70 text-muted-foreground uppercase text-[10px] tracking-wider font-semibold border-b border-border/60">
+                  <tr>
+                    {section.headers.map((h, hIdx) => (
+                      <th key={hIdx} className="px-3.5 py-2.5 font-bold whitespace-nowrap">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/40">
+                  {section.rows.map((row, rIdx) => (
+                    <tr key={rIdx} className="hover:bg-muted/40 transition-colors">
+                      {row.map((cell, cIdx) => {
+                        const isBullish = /bullish|long|buy|\+\d/i.test(cell);
+                        const isBearish = /bearish|short|sell|\-\d+(\.\d+)?%/i.test(cell);
+                        const isNumeric = /[\$\%]|bps|1\s*:\s*\d/i.test(cell);
+
+                        return (
+                          <td key={cIdx} className="px-3.5 py-2.5 whitespace-nowrap">
+                            {isBullish ? (
+                              <Badge variant="outline" className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-mono text-[11px] font-semibold">
+                                {cell}
+                              </Badge>
+                            ) : isBearish ? (
+                              <Badge variant="outline" className="border-rose-500/30 text-rose-600 dark:text-rose-400 bg-rose-500/10 font-mono text-[11px] font-semibold">
+                                {cell}
+                              </Badge>
+                            ) : isNumeric ? (
+                              <span className="font-mono text-foreground font-semibold">
+                                {cell}
+                              </span>
+                            ) : (
+                              <span className="text-foreground/90 font-medium">
+                                {cell}
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+
+        // Text Section
+        const paragraphs = section.content.split('\n\n').filter((p) => p.trim().length > 0);
+
+        return (
+          <div key={sIdx} className="space-y-3">
+            {paragraphs.map((p, pIdx) => {
+              const isSectionHeader = /^(\d+\.|\b(EXECUTIVE SUMMARY|QUANTITATIVE METRICS|ACTIONABLE TRADE|CATALYSTS|KEY CATALYSTS|CONTRARIAN RISKS))/i.test(p);
+
+              if (isSectionHeader) {
+                return (
+                  <div key={pIdx} className="pt-2 first:pt-0">
+                    <h4 className="text-xs font-bold text-primary uppercase tracking-wider border-b border-border/50 pb-1.5 flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-accent" />
+                      {p}
+                    </h4>
+                  </div>
+                );
+              }
+
+              const lines = p.split('\n');
+              return (
+                <div key={pIdx} className="space-y-1.5 text-xs sm:text-sm leading-relaxed text-foreground/90 font-sans">
+                  {lines.map((line, lIdx) => {
+                    const trimmed = line.trim();
+                    if (trimmed.startsWith('•')) {
+                      return (
+                        <div key={lIdx} className="flex items-start gap-2 pl-2">
+                          <span className="text-primary font-bold select-none">•</span>
+                          <span>{trimmed.replace(/^•\s*/, '')}</span>
+                        </div>
+                      );
+                    }
+                    return <p key={lIdx}>{trimmed}</p>;
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps) {
   const [activeTab, setActiveTab] = React.useState<'macro' | 'research' | 'vision'>('macro');
@@ -391,8 +494,8 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
                 </div>
 
                 {/* Research Body */}
-                <div className="p-4 rounded-xl bg-muted/20 border text-sm text-foreground whitespace-pre-wrap font-sans leading-relaxed">
-                  {researchResult.analysis}
+                <div className="p-4 rounded-xl bg-muted/20 border text-sm text-foreground font-sans leading-relaxed">
+                  <ResearchReportRenderer content={researchResult.analysis} />
                 </div>
 
                 {/* Live Grounded Citations */}

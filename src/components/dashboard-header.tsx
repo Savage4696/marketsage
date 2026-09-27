@@ -37,11 +37,16 @@ type DashboardHeaderProps = {
 };
 
 export function DashboardHeader({ onOpenCommandPalette, onOpenPricing }: DashboardHeaderProps) {
+  const [mounted, setMounted] = React.useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
   const [settingsTab, setSettingsTab] = React.useState('profile');
   const [tickerItems, setTickerItems] = React.useState<TickerItem[]>(initialTickerItems);
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   React.useEffect(() => {
     let isMounted = true;
@@ -121,10 +126,14 @@ export function DashboardHeader({ onOpenCommandPalette, onOpenPricing }: Dashboa
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               title="Toggle theme"
             >
-              {theme === 'dark' ? (
-                <Sun className="h-5 w-5 text-amber-400" />
+              {mounted ? (
+                theme === 'dark' ? (
+                  <Sun className="h-5 w-5 text-amber-400" />
+                ) : (
+                  <Moon className="h-5 w-5 text-slate-700" />
+                )
               ) : (
-                <Moon className="h-5 w-5 text-slate-700" />
+                <div className="h-5 w-5" />
               )}
               <span className="sr-only">Toggle Theme</span>
             </Button>

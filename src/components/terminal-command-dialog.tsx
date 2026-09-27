@@ -4,6 +4,7 @@ import * as React from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -59,6 +60,7 @@ export function TerminalCommandDialog({ open, onOpenChange, onNavigate }: Termin
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl p-0 overflow-hidden border-border/80 shadow-2xl bg-card">
+        <DialogTitle className="sr-only">Bloomberg Terminal Command Prompt</DialogTitle>
         <div className="p-3 bg-muted/40 border-b flex items-center gap-2">
           <Terminal className="h-5 w-5 text-primary shrink-0" />
           <div className="flex-1 relative">

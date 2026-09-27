@@ -58,7 +58,7 @@ graph TD
 ## Tech Stack Overview
 
 - Framework: Next.js (App Router)
-- AI Layer: Genkit AI & Google Gemini Models
+- AI Layer: Genkit AI, Google Gemini 2.5 & OpenRouter (Alibaba Qwen 3.8)
 - UI & Motion: React, TailwindCSS, Framer Motion
 - Language: TypeScript
 
@@ -81,6 +81,10 @@ GEMINI_API_KEY=your_gemini_api_key
 
 # YouTube Data API v3 (E-Learning Hub)
 YOUTUBE_API_KEY=your_youtube_api_key
+
+# OpenRouter (Qwen 3.8 & Multi-Model LLM Inference)
+OPENROUTER_API_KEY=your_openrouter_api_key
+OPENROUTER_MODEL=qwen/qwen3.8-flash
 
 # Financial & Web3 Providers
 ALPHA_VANTAGE_API_KEY=your_alpha_vantage_api_key

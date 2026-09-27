@@ -9,6 +9,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import type { SupportAgentInput, SupportAgentOutput } from '@/lib/types';
+import { chatWithOpenRouter } from '@/services/openrouter-service';
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'model']),
@@ -84,9 +85,34 @@ const supportAgentFlow = ai.defineFlow(
         return output;
       }
     } catch (err) {
-      console.warn('Support agent prompt failed, using intelligent assistant response:', err);
+      console.warn('Support agent Genkit prompt error, attempting OpenRouter Qwen fallback:', err);
+      try {
+        const qwenResponse = await chatWithOpenRouter([
+          {
+            role: 'system',
+            content: `You are MarketSage Copilot, an AI financial terminal assistant. Answer user queries about using MarketSage:
+- Dashboard: AI Market Insights & Live Finnhub News
+- Market Sandbox: TradingView candlestick chart, AI Trade Setup Generator, Deep Dive Financial Reports
+- Risk Engine: Macro portfolio stress tester with VaR 95%, Sharpe Ratio, and crisis backtests
+- Ankr Web3 Hub: Multichain EVM wallet balances and real-time crypto prices
+- E-Learning Hub: YouTube Data API v3 masterclasses with in-app video player
+- Bloomberg Command Palette (⌘K): Instant search & tool navigation
+Keep responses concise, professional, and actionable.`,
+          },
+          ...(input.history?.map((h) => ({
+            role: (h.role === 'model' ? 'assistant' : 'user') as 'assistant' | 'user',
+            content: h.content,
+          })) || []),
+          { role: 'user', content: input.query },
+        ]);
+        if (qwenResponse) {
+          return { response: qwenResponse };
+        }
+      } catch (openRouterErr) {
+        console.warn('OpenRouter Qwen fallback failed:', openRouterErr);
+      }
     }
-    
+
     return {
       response: `I'm MarketSage Copilot! You can explore live charts in Market Sandbox, execute macro portfolio risk analysis in Risk Engine, search YouTube tutorials in E-Learning Hub, or open the Bloomberg Command Prompt using ⌘K. How can I assist you with your trading strategy today?`,
     };

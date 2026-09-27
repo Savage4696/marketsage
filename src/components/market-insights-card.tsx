@@ -25,7 +25,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
 import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
-import { executeMarketResearch, MarketResearchOutput } from '@/ai/flows/market-research-flow';
+import { executeMarketResearch, cleanResearchText, MarketResearchOutput } from '@/ai/flows/market-research-flow';
 import type { InsightDetail } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -47,6 +47,46 @@ const researchPresets = [
   "Bitcoin Spot ETF Institutional Inflows",
   "Crude Oil & Geopolitical Risk Premium",
 ];
+
+function FormattedResearchAnalysis({ content }: { content: string }) {
+  const cleaned = cleanResearchText(content);
+  const paragraphs = cleaned.split('\n\n').filter((p) => p.trim().length > 0);
+
+  return (
+    <div className="space-y-4">
+      {paragraphs.map((p, idx) => {
+        const isHeader = /^(\d+\.|\b(Executive Thesis|Key Catalysts|Contrarian Risks|Actionable Trade|Immediate Market Reaction))/i.test(p);
+        if (isHeader) {
+          return (
+            <div key={idx} className="pt-2 first:pt-0">
+              <h4 className="text-xs font-bold text-primary uppercase tracking-wider border-b border-border/50 pb-1.5 mb-2">
+                {p}
+              </h4>
+            </div>
+          );
+        }
+
+        const lines = p.split('\n');
+        return (
+          <div key={idx} className="space-y-1.5 text-xs sm:text-sm leading-relaxed text-foreground/90 font-sans">
+            {lines.map((line, lIdx) => {
+              const trimmed = line.trim();
+              if (trimmed.startsWith('•')) {
+                return (
+                  <div key={lIdx} className="flex items-start gap-2 pl-2">
+                    <span className="text-primary font-bold select-none">•</span>
+                    <span>{trimmed.replace(/^•\s*/, '')}</span>
+                  </div>
+                );
+              }
+              return <p key={lIdx}>{trimmed}</p>;
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps) {
   const [activeTab, setActiveTab] = React.useState<'macro' | 'research' | 'vision'>('macro');
@@ -391,8 +431,8 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
                 </div>
 
                 {/* Research Body */}
-                <div className="p-4 rounded-xl bg-muted/20 border text-sm text-foreground whitespace-pre-wrap font-sans leading-relaxed">
-                  {researchResult.analysis}
+                <div className="p-4 rounded-xl bg-muted/20 border">
+                  <FormattedResearchAnalysis content={researchResult.analysis} />
                 </div>
 
                 {/* Live Grounded Citations */}

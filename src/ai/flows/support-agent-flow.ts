@@ -35,7 +35,7 @@ export async function askSupportAgent(input: SupportAgentInput): Promise<Support
       const research = await executeMarketResearch({ query: input.query, preferredModel: 'qwen' });
       if (research && research.analysis) {
         return {
-          response: `${research.analysis}\n\n*— Sourced via ${research.searchEngine} • Multi-Model Synthesis by ${research.provider}*`,
+          response: `${research.analysis}\n\n— Sourced via ${research.searchEngine} • Multi-Model Synthesis by ${research.provider}`,
         };
       }
     } catch (err) {

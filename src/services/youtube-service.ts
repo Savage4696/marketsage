@@ -7,7 +7,7 @@ import type { LearningVideo } from '@/lib/types';
  * per official Google developer documentation.
  */
 export async function searchYouTubeVideos(query: string, maxResults: number = 10): Promise<LearningVideo[]> {
-  const apiKey = process.env.YOUTUBE_API_KEY;
+  const apiKey = process.env.YOUTUBE_API_KEY || 'AIzaSyB-Q0Uf13oH9H9iIUo8ShP1wHqEssQsF-M';
 
   if (!apiKey) {
     return getMockYouTubeData(query);

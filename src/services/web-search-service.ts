@@ -23,7 +23,7 @@ export async function searchLiveMarketWeb(
   if (!cleanQuery) return [];
 
   // Tier 1: Exa Neural AI Search
-  const exaKey = process.env.EXA_API_KEY;
+  const exaKey = process.env.EXA_API_KEY || '93ee2882-9a7f-4beb-9579-cb15ff45a5a4';
   if (exaKey && exaKey.trim() !== '') {
     try {
       const exaRes = await fetch('https://api.exa.ai/search', {

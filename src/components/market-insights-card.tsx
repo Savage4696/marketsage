@@ -22,12 +22,13 @@ import {
   AlertTriangle,
   Cpu,
   TrendingUp,
+  Zap,
 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { generateMarketInsights } from '@/ai/flows/generate-market-insights';
 import { analyzeChartImage } from '@/ai/flows/analyze-chart-image';
 import { executeMarketResearch, MarketResearchOutput } from '@/ai/flows/market-research-flow';
-import { parseResearchContent } from '@/lib/utils';
+import { cn, parseResearchContent } from '@/lib/utils';
 import type { InsightDetail } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -49,6 +50,135 @@ const researchPresets = [
   "Bitcoin Spot ETF Institutional Inflows",
   "Crude Oil & Geopolitical Risk Premium",
 ];
+
+function formatCleanText(str: string): string {
+  if (!str) return '';
+  const trimmed = str.trim();
+  // If the LLM returned a long string in 100% ALL CAPS, normalize to sentence case for readability
+  if (trimmed.length > 25 && trimmed === trimmed.toUpperCase()) {
+    return trimmed.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, (c) => c.toUpperCase());
+  }
+  return trimmed;
+}
+
+function parseSubListItems(raw: string): string[] {
+  // Strip leading label like "CATALYSTS:" or "CONTRARIAN RISKS:"
+  const clean = raw
+    .replace(/^[-—•\s]*(?:KEY\s+)?CATALYSTS\s*:\s*/i, '')
+    .replace(/^[-—•\s]*(?:CONTRARIAN RISKS|INVALIDATION TRIGGERS)(?:\s*\/[^\n:]*)?\s*:\s*/i, '')
+    .trim();
+
+  if (!clean) return [];
+
+  // Split on list markers: inline " - ", newlines with "- ", "• ", etc.
+  const parts = clean
+    .split(/(?:^|\n|\s+)[-—•]\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+  if (parts.length > 0) {
+    return parts;
+  }
+  return [clean];
+}
+
+function CatalystsOrRisksCard({
+  type,
+  text,
+}: {
+  type: 'catalysts' | 'risks';
+  text: string;
+}) {
+  const isCatalyst = type === 'catalysts';
+  const items = parseSubListItems(text);
+
+  return (
+    <div
+      className={cn(
+        'rounded-lg p-3.5 space-y-2.5 my-2.5 border transition-all shadow-sm',
+        isCatalyst
+          ? 'bg-card/70 border-emerald-500/25 dark:bg-emerald-950/10'
+          : 'bg-card/70 border-amber-500/30 dark:bg-amber-950/15'
+      )}
+    >
+      <div
+        className={cn(
+          'flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider',
+          isCatalyst
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : 'text-amber-600 dark:text-amber-400'
+        )}
+      >
+        {isCatalyst ? (
+          <>
+            <Zap className="h-3.5 w-3.5 text-emerald-500" />
+            Upcoming Catalysts & Macro Drivers
+          </>
+        ) : (
+          <>
+            <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+            Contrarian Risks & Invalidation Triggers
+          </>
+        )}
+      </div>
+
+      <div className="space-y-2 text-xs sm:text-sm font-sans leading-relaxed text-foreground/90">
+        {items.map((item, idx) => {
+          const readable = formatCleanText(item);
+          const colonIdx = readable.indexOf(':');
+
+          // Highlight bold topic label if present before colon
+          if (colonIdx > 0 && colonIdx < 80) {
+            const title = readable.slice(0, colonIdx).trim();
+            const desc = readable.slice(colonIdx + 1).trim();
+
+            return (
+              <div key={idx} className="flex items-start gap-2 pl-0.5">
+                <span
+                  className={cn(
+                    'font-bold select-none mt-0.5 text-sm',
+                    isCatalyst ? 'text-emerald-500' : 'text-amber-500'
+                  )}
+                >
+                  •
+                </span>
+                <div>
+                  <span className="font-semibold text-foreground">{title}: </span>
+                  <span className="text-foreground/85">{desc}</span>
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-0.5">
+              <span
+                className={cn(
+                  'font-bold select-none mt-0.5 text-sm',
+                  isCatalyst ? 'text-emerald-500' : 'text-amber-500'
+                )}
+              >
+                •
+              </span>
+              <span className="text-foreground/85">{readable}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function isMainSectionHeader(text: string): boolean {
+  const trimmed = text.trim();
+  // True section titles are single-line and concise (< 80 chars)
+  if (trimmed.length > 80 || trimmed.includes('\n')) return false;
+  // Match "1. EXECUTIVE SUMMARY & WHAT CHANGED", "4. CATALYSTS & CONTRARIAN RISKS"
+  if (/^\d+\.\s+[A-Za-z0-9\s&/\-_—:()]+$/i.test(trimmed)) return true;
+  // Match exact standalone section titles without numbers
+  if (/^(EXECUTIVE SUMMARY(\s*&.*)?|QUANTITATIVE METRICS(\s*&.*)?|ACTIONABLE TRADE(\s*&.*)?|CATALYSTS\s*&\s*CONTRARIAN RISKS)$/i.test(trimmed)) return true;
+  return false;
+}
 
 function ResearchReportRenderer({ content }: { content: string }) {
   const sections = parseResearchContent(content);
@@ -113,9 +243,7 @@ function ResearchReportRenderer({ content }: { content: string }) {
         return (
           <div key={sIdx} className="space-y-3">
             {paragraphs.map((p, pIdx) => {
-              const isSectionHeader = /^(\d+\.|\b(EXECUTIVE SUMMARY|QUANTITATIVE METRICS|ACTIONABLE TRADE|CATALYSTS|KEY CATALYSTS|CONTRARIAN RISKS))/i.test(p);
-
-              if (isSectionHeader) {
+              if (isMainSectionHeader(p)) {
                 return (
                   <div key={pIdx} className="pt-2 first:pt-0">
                     <h4 className="text-xs font-bold text-primary uppercase tracking-wider border-b border-border/50 pb-1.5 flex items-center gap-1.5">
@@ -124,6 +252,31 @@ function ResearchReportRenderer({ content }: { content: string }) {
                     </h4>
                   </div>
                 );
+              }
+
+              const isCatalystsBlock = /(?:^|\n)\s*(?:[-—•]\s*)?(?:KEY\s+)?CATALYSTS\s*:/i.test(p);
+              const isRisksBlock = /(?:^|\n)\s*(?:[-—•]\s*)?(?:CONTRARIAN RISKS|INVALIDATION TRIGGERS)/i.test(p);
+
+              // If paragraph contains both Catalysts and Contrarian Risks, cleanly split them into separate cards
+              if (isCatalystsBlock && isRisksBlock) {
+                const splitParts = p.split(/(?=(?:^|\n)\s*(?:[-—•]\s*)?(?:CONTRARIAN RISKS|INVALIDATION TRIGGERS))/i);
+                const catPart = splitParts[0] || '';
+                const riskPart = splitParts.slice(1).join('\n') || '';
+
+                return (
+                  <div key={pIdx} className="space-y-3">
+                    {catPart.trim() && <CatalystsOrRisksCard type="catalysts" text={catPart} />}
+                    {riskPart.trim() && <CatalystsOrRisksCard type="risks" text={riskPart} />}
+                  </div>
+                );
+              }
+
+              if (isCatalystsBlock) {
+                return <CatalystsOrRisksCard key={pIdx} type="catalysts" text={p} />;
+              }
+
+              if (isRisksBlock) {
+                return <CatalystsOrRisksCard key={pIdx} type="risks" text={p} />;
               }
 
               const lines = p.split('\n');
@@ -234,7 +387,11 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
     setInsights(null);
     try {
       const result = await generateMarketInsights({ marketCategories: selectedMarkets });
-      setInsights(result.insights);
+      if (result && Array.isArray(result.insights)) {
+        setInsights(result.insights);
+      } else {
+        throw new Error('Received invalid market insights payload.');
+      }
     } catch (error) {
       console.error("Error generating market insights:", error);
       toast({
@@ -265,11 +422,15 @@ export function MarketInsightsCard({ selectedMarkets }: MarketInsightsCardProps)
         preferredModel,
         maxSources: 5,
       });
-      setResearchResult(output);
-      toast({
-        title: "Live Web Intelligence Synthesized",
-        description: `Grounded via ${output.searchEngine} • Analyzed by ${output.provider}`,
-      });
+      if (output) {
+        setResearchResult(output);
+        toast({
+          title: "Live Web Intelligence Synthesized",
+          description: `Grounded via ${output.searchEngine || 'Live Web'} • Analyzed by ${output.provider || 'AI'}`,
+        });
+      } else {
+        throw new Error('Research synthesis returned empty result.');
+      }
     } catch (error) {
       console.error("Error executing market research:", error);
       toast({
